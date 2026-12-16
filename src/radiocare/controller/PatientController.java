@@ -24,10 +24,12 @@ public class PatientController implements Controllable {
     private final SupprimerPatientView supprimerPatientView;
     private final RechercherPatientView rechercherPatientView;
     private final ListerPatientsView listerPatientsView;
+    private final FichePatientView fichePatientView;
 
     public PatientController(PatientService service, MenuView view, AjouterPatientView ajouterPatientView,
                              ModifierPatientView modifierPatientView, SupprimerPatientView supprimerPatientView,
-                             RechercherPatientView rechercherPatientView, ListerPatientsView listerPatientsView) {
+                             RechercherPatientView rechercherPatientView, ListerPatientsView listerPatientsView,
+                             FichePatientView fichePatientView) {
         this.service = service;
         this.view = view;
         this.ajouterPatientView = ajouterPatientView;
@@ -35,6 +37,7 @@ public class PatientController implements Controllable {
         this.supprimerPatientView = supprimerPatientView;
         this.rechercherPatientView = rechercherPatientView;
         this.listerPatientsView = listerPatientsView;
+        this.fichePatientView = fichePatientView;
     }
 
     @Override
@@ -115,8 +118,19 @@ public class PatientController implements Controllable {
                     List<Patient> patients = listerTous();
                     if(patients.isEmpty()){
                         view.afficherMessageEchec("aucun patient a afficher");
+                    }else{
+                        listerPatientsView.afficherPatients(patients);
                     }
-                    listerPatientsView.afficherPatients(patients);
+                } catch (ValidationException | PersistenceException e) {
+                    view.afficherMessageEchec(e.getMessage());
+                }
+                break;
+            case 6:
+                view.afficherTitre(MENU.get(choix - 1));
+                try {
+                    String cin = fichePatientView.lireCIN();
+                    FichePatient fiche = createFichePatient(cin);
+                    fichePatientView.afficherFiche(fiche);
                 } catch (ValidationException | PersistenceException e) {
                     view.afficherMessageEchec(e.getMessage());
                 }

@@ -11,6 +11,7 @@ import radiocare.view.EquipementImagerie.ModifierEquipementImagerieView;
 import radiocare.view.EquipementImagerie.RechercherEquipementImagerieView;
 import radiocare.view.EquipementImagerie.SupprimerEquipementImagerieView;
 import radiocare.view.Patient.AjouterPatientView;
+import radiocare.view.Patient.FichePatientView;
 import radiocare.view.Patient.ListerPatientsView;
 import radiocare.view.Patient.ModifierPatientView;
 import radiocare.view.Patient.RechercherPatientView;
@@ -35,7 +36,7 @@ public class Main {
         PaiementDAO paiementDao = new PaiementDAO();
 
         // services
-        PatientService patientService = new PatientService(patientDao);
+        PatientService patientService = new PatientService(patientDao, rdvDao, examenDao, factureDao, paiementDao);
         MedecinRadiologueService medecinService = new MedecinRadiologueService(medecinDao, rdvDao);
         ManipulateurRadioService manipService = new ManipulateurRadioService(manipDao, rdvDao);
         EquipementImagerieService equipementService = new EquipementImagerieService(equipementDao, salleDao);
@@ -56,6 +57,7 @@ public class Main {
         SupprimerPatientView supprimerPatientView = new SupprimerPatientView();
         RechercherPatientView rechercherPatientView = new RechercherPatientView();
         ListerPatientsView listerPatientsView = new ListerPatientsView();
+        FichePatientView fichePatientView = new FichePatientView();
 
         // equipement imagerie views
         AjouterEquipementImagerieView ajouterEquipementView = new AjouterEquipementImagerieView();
@@ -67,7 +69,7 @@ public class Main {
         // controllers
         PatientController patientController = new PatientController(patientService, menuView,
                 ajouterPatientView, modifierPatientView, supprimerPatientView,
-                rechercherPatientView, listerPatientsView);
+                rechercherPatientView, listerPatientsView, fichePatientView);
         MedecinRadiologueController medecinController = new MedecinRadiologueController(medecinService);
         ManipulateurRadioController manipController = new ManipulateurRadioController(manipService);
         EquipementImagerieController equipementController = new EquipementImagerieController(
