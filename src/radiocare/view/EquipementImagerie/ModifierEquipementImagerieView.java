@@ -3,9 +3,13 @@ package radiocare.view.EquipementImagerie;
 import radiocare.model.EquipementImagerie;
 import radiocare.model.enums.StatutEquipement;
 import radiocare.model.enums.TypeEquipement;
+import radiocare.util.InputUtil;
 
-import static radiocare.util.InputUtil.lireString;
+import java.util.function.Function;
+
 import static radiocare.util.InputUtil.lireEnumOptionnel;
+import static radiocare.util.InputUtil.lireString;
+import static radiocare.util.InputUtil.lireValeur;
 
 public class ModifierEquipementImagerieView {
 
@@ -17,53 +21,12 @@ public class ModifierEquipementImagerieView {
         EquipementImagerie e = new EquipementImagerie(original);
         System.out.println("taper ENTRER pour passer");
 
-        String marque = lireString("Marque [" + e.getMarque() + "] : ");
-        if (!marque.isBlank()) {
-            e.setMarque(marque);
-        }
-
+        e.setMarque(lireValeur("Marque", e.getMarque(), Function.identity(), EquipementImagerie::validerMarque));
         e.setType(lireEnumOptionnel("Type d'equipement", e.getType(), TypeEquipement.class));
-
-        while (true) {
-            String saisie = lireString("Heures cumulees [" + e.getHeuresCumules() + "] : ");
-            if (saisie.isBlank()) {
-                break;
-            }
-            try {
-                double heures = Double.parseDouble(saisie.trim().replace(',', '.'));
-                if (heures < 0) {
-                    System.out.println("Les heures cumulees ne peuvent pas etre negatives.");
-                    continue;
-                }
-                e.setHeuresCumules(heures);
-                break;
-            } catch (NumberFormatException ex) {
-                System.out.println("Veuillez saisir un nombre (ex: 12.5).");
-            }
-        }
-
-        while (true) {
-            String saisie = lireString("Heures restantes avant maintenance [" + e.getHeuresRestantMaintenance() + "] : ");
-            if (saisie.isBlank()) {
-                break;
-            }
-            try {
-                double heures = Double.parseDouble(saisie.trim().replace(',', '.'));
-                if (heures < 0) {
-                    System.out.println("Les heures restantes avant maintenance ne peuvent pas etre negatives.");
-                    continue;
-                }
-                e.setHeuresRestantMaintenance(heures);
-                break;
-            } catch (NumberFormatException ex) {
-                System.out.println("Veuillez saisir un nombre (ex: 12.5).");
-            }
-        }
-
+        e.setHeuresCumules(lireValeur("Heures cumulees", e.getHeuresCumules(), InputUtil::parseDouble, EquipementImagerie::validerHeuresCumules));
+        e.setHeuresRestantMaintenance(lireValeur("Heures restantes avant maintenance", e.getHeuresRestantMaintenance(), InputUtil::parseDouble, EquipementImagerie::validerHeuresRestantMaintenance));
         e.setStatut(lireEnumOptionnel("Statut", e.getStatut(), StatutEquipement.class));
 
         return e;
     }
-
-
 }

@@ -13,13 +13,7 @@ public final class InputUtil {
         System.out.print(message);
         return sc.nextLine().trim();
     }
-    public static LocalDate parseDate(String s){
-        try{
-            return LocalDate.parse(s);
-        }catch(DateTimeParseException e){
-            throw new IllegalArgumentException("format incorrect ! (AAAA-MM-JJ)");
-        }
-    }
+
     // one input for ajouter(actuel == null so it becomes required) and modify (when u pass blank it just skips)
     // i need to explain this one to yassin
     public static <T> T lireValeur(String message, T actuel,
@@ -46,12 +40,21 @@ public final class InputUtil {
             }
         }
     }
-    public static LocalDate lireDate(String message){
-        while(true){
-            try{
-                return LocalDate.parse(lireString(message));
-            }catch(DateTimeParseException e){
-                System.out.println("invalid date format (AAAA-MM-JJ).");
+
+    public static LocalDate parseDate(String s){
+        try{
+            return LocalDate.parse(s);
+        }catch(DateTimeParseException e){
+            throw new IllegalArgumentException("format incorrect ! (AAAA-MM-JJ)");
+        }
+    }
+
+    public static LocalDate lireDate(String message) {
+        while (true) {
+            try {
+                return parseDate(lireString(message));
+            } catch (IllegalArgumentException e) {
+                System.out.println(e.getMessage());
             }
         }
     }
@@ -64,13 +67,19 @@ public final class InputUtil {
             }
         }
     }
+
+    public static Double parseDouble(String s) {
+        try {
+            return Double.parseDouble(s.trim().replace(',', '.'));
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("Veuillez saisir un nombre (ex: 12.5).");
+        }
+    }
+
+
     public static double lireDouble(String message) {
         while (true) {
-            try {
-                return Double.parseDouble(lireString(message).trim().replace(',', '.'));
-            } catch (NumberFormatException e) {
-                System.out.println("Veuillez saisir un nombre (ex: 12.5).");
-            }
+            return parseDouble(lireString(message));
         }
     }
     public static LocalTime lireTime(String message) {

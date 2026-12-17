@@ -22,23 +22,9 @@ public class EquipementImagerieService {
         if (e == null) {
             throw new ValidationException("Equipement obligatoire.");
         }
-        if (e.getIdEquipement() == null || e.getIdEquipement().isBlank()) {
-            throw new ValidationException("ID equipement obligatoire.");
-        }
-        if (e.getType() == null) {
-            throw new ValidationException("Type d'equipement obligatoire.");
-        }
-        if (e.getMarque() == null || e.getMarque().isBlank()) {
-            throw new ValidationException("Marque obligatoire.");
-        }
-        if (e.getHeuresCumules() < 0) {
-            throw new ValidationException("Les heures cumulees ne peuvent pas etre negatives.");
-        }
-        if (e.getHeuresRestantMaintenance() < 0) {
-            throw new ValidationException("Les heures restantes avant maintenance ne peuvent pas etre negatives.");
-        }
-        if (e.getStatut() == null) {
-            throw new ValidationException("Statut obligatoire.");
+        String erreur = e.valider();
+        if (erreur != null) {
+            throw new ValidationException(erreur);
         }
     }
 

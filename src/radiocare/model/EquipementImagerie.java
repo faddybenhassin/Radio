@@ -31,6 +31,45 @@ public class EquipementImagerie {
         this.statut = other.statut;
     }
 
+    public static String validerIdEquipement(String v) {
+        return (v == null || v.isBlank()) ? "ID equipement obligatoire." : null;
+    }
+
+    public static String validerType(TypeEquipement v) {
+        return (v == null) ? "Type d'equipement obligatoire." : null;
+    }
+
+    public static String validerMarque(String v) {
+        return (v == null || v.isBlank()) ? "Marque obligatoire." : null;
+    }
+
+    public static String validerHeuresCumules(Double v) {
+        if (v == null) return "Heures cumulees obligatoires.";
+        if (v < 0) return "Les heures cumulees ne peuvent pas etre negatives.";
+        return null;
+    }
+
+    public static String validerHeuresRestantMaintenance(Double v) {
+        if (v == null) return "Heures restantes avant maintenance obligatoires.";
+        if (v < 0) return "Les heures restantes avant maintenance ne peuvent pas etre negatives.";
+        return null;
+    }
+
+    public static String validerStatut(StatutEquipement v) {
+        return (v == null) ? "Statut obligatoire." : null;
+    }
+
+    public String valider() {
+        String e;
+        if ((e = validerIdEquipement(idEquipement)) != null) return e;
+        if ((e = validerType(type)) != null) return e;
+        if ((e = validerMarque(marque)) != null) return e;
+        if ((e = validerHeuresCumules(heuresCumules)) != null) return e;
+        if ((e = validerHeuresRestantMaintenance(heuresRestantMaintenance)) != null) return e;
+        if ((e = validerStatut(statut)) != null) return e;
+        return null;
+    }
+
     public String getIdEquipement() {
         return idEquipement;
     }
