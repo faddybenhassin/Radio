@@ -1,5 +1,4 @@
 package radiocare.model;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -21,6 +20,8 @@ public class MedecinRadiologue {
 
     private List<Creneau> dispoPlanning = new ArrayList<>();
 
+    public MedecinRadiologue() {}
+
     public MedecinRadiologue(String idMedecin, String cin, String nom, String prenom, Specialite specialite, double tarifPourcentageActe, List<Creneau> dispoPlanning) {
         this.idMedecin = idMedecin;
         this.cin = cin;
@@ -28,7 +29,77 @@ public class MedecinRadiologue {
         this.prenom = prenom;
         this.specialite = specialite;
         this.tarifPourcentageActe = tarifPourcentageActe;
-        this.dispoPlanning = dispoPlanning;
+        this.dispoPlanning = dispoPlanning == null ? new ArrayList<>() : new ArrayList<>(dispoPlanning);
+    }
+
+    public MedecinRadiologue(MedecinRadiologue other) {
+        this.idMedecin = other.idMedecin;
+        this.cin = other.cin;
+        this.nom = other.nom;
+        this.prenom = other.prenom;
+        this.specialite = other.specialite;
+        this.tarifPourcentageActe = other.tarifPourcentageActe;
+        this.dispoPlanning = other.dispoPlanning == null
+                ? new ArrayList<>()
+                : new ArrayList<>(other.dispoPlanning);
+    }
+
+    public static String validerIdMedecin(String v) {
+        return (v == null || v.isBlank()) ? "ID medecin obligatoire." : null;
+    }
+
+    public static String validerCin(String v) {
+        if (v == null || v.isBlank()) return "CIN obligatoire.";
+        return v.matches("\\d{8}") ? null : "CIN doit contenir exactement 8 chiffres.";
+    }
+
+    public static String validerNom(String v) {
+        return (v == null || v.isBlank()) ? "Nom obligatoire." : null;
+    }
+
+    public static String validerPrenom(String v) {
+        return (v == null || v.isBlank()) ? "Prenom obligatoire." : null;
+    }
+
+    public static String validerSpecialite(Specialite v) {
+        return (v == null) ? "Specialite obligatoire." : null;
+    }
+
+    public static String validerTarifPourcentageActe(Double v) {
+        if (v == null) return "Pourcentage par acte obligatoire.";
+        if (v < 0 || v > 100) return "Le pourcentage par acte doit etre entre 0 et 100.";
+        return null;
+    }
+
+    public String valider() {
+        String e;
+        if ((e = validerIdMedecin(idMedecin)) != null) return e;
+        if ((e = validerCin(cin)) != null) return e;
+        if ((e = validerNom(nom)) != null) return e;
+        if ((e = validerPrenom(prenom)) != null) return e;
+        if ((e = validerSpecialite(specialite)) != null) return e;
+        if ((e = validerTarifPourcentageActe(tarifPourcentageActe)) != null) return e;
+        if (dispoPlanning == null) return "Planning obligatoire.";
+        for (Creneau c : dispoPlanning) {
+            if (c == null || c.getJour() == null || c.getDebut() == null || c.getFin() == null) {
+                return "Creneau incomplet : " + c;
+            }
+            if (!c.getDebut().isBefore(c.getFin())) {
+                return "Creneau invalide (debut apres fin) : " + c;
+            }
+        }
+        return null;
+    }
+
+    public boolean estIdentique(MedecinRadiologue other) {
+        return other != null
+                && Objects.equals(idMedecin, other.idMedecin)
+                && Objects.equals(cin, other.cin)
+                && Objects.equals(nom, other.nom)
+                && Objects.equals(prenom, other.prenom)
+                && specialite == other.specialite
+                && Double.compare(tarifPourcentageActe, other.tarifPourcentageActe) == 0
+                && Objects.equals(dispoPlanning, other.dispoPlanning);
     }
 
     public String getIdMedecin() {

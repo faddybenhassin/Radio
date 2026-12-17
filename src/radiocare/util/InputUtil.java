@@ -112,7 +112,7 @@ public final class InputUtil {
             menu.append("\n  ").append(i + 1).append(". ").append(valeurs[i]);
         }
         while (true) {
-            int choix = lireInt(menu.toString());
+            int choix = lireInt(menu.toString() +"\n  >> ");
             if (choix >= 1 && choix <= valeurs.length) {
                 return valeurs[choix - 1];
             }

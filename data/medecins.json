@@ -7,5 +7,14 @@
     "specialite": "NEURORADIOLOGIE",
     "tarifPourcentageActe": 20.0,
     "dispoPlanning": []
+  },
+  {
+    "idMedecin": "12345678",
+    "cin": "12345678",
+    "nom": "deez",
+    "prenom": "nuts",
+    "specialite": "NEURORADIOLOGIE",
+    "tarifPourcentageActe": 2.0,
+    "dispoPlanning": []
   }
 ]
