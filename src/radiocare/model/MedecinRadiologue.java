@@ -71,6 +71,25 @@ public class MedecinRadiologue {
         return null;
     }
 
+    public static String validerCreneau(Creneau c) {
+        if (c == null || c.getJour() == null || c.getDebut() == null || c.getFin() == null) {
+            return "Creneau incomplet : " + c;
+        }
+        if (!c.getDebut().isBefore(c.getFin())) {
+            return "Creneau invalide (debut apres fin) : " + c;
+        }
+        return null;
+    }
+
+    public static String validerDispoPlanning(List<Creneau> planning) {
+        if (planning == null) return "Planning obligatoire.";
+        for (Creneau c : planning) {
+            String e = validerCreneau(c);
+            if (e != null) return e;
+        }
+        return null;
+    }
+
     public String valider() {
         String e;
         if ((e = validerIdMedecin(idMedecin)) != null) return e;
@@ -79,15 +98,7 @@ public class MedecinRadiologue {
         if ((e = validerPrenom(prenom)) != null) return e;
         if ((e = validerSpecialite(specialite)) != null) return e;
         if ((e = validerTarifPourcentageActe(tarifPourcentageActe)) != null) return e;
-        if (dispoPlanning == null) return "Planning obligatoire.";
-        for (Creneau c : dispoPlanning) {
-            if (c == null || c.getJour() == null || c.getDebut() == null || c.getFin() == null) {
-                return "Creneau incomplet : " + c;
-            }
-            if (!c.getDebut().isBefore(c.getFin())) {
-                return "Creneau invalide (debut apres fin) : " + c;
-            }
-        }
+        if ((e = validerDispoPlanning(dispoPlanning)) != null) return e;
         return null;
     }
 

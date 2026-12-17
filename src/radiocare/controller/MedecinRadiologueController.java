@@ -8,7 +8,6 @@ import radiocare.service.MedecinRadiologueService;
 import radiocare.view.MedecinRadiologue.*;
 import radiocare.view.MenuView;
 
-import java.util.ArrayList;
 import java.util.List;
 
 public class MedecinRadiologueController implements Controllable {
@@ -139,20 +138,20 @@ public class MedecinRadiologueController implements Controllable {
     private void gererPlanning() {
         try {
             String id = gererPlanningView.lireId();
-            MedecinRadiologue original = trouverParId(id);
-            if (original == null) {
+            MedecinRadiologue medecin = trouverParId(id);
+            if (medecin == null) {
                 view.afficherMessageEchec("medecin introuvable d'id " + id);
                 return;
             }
 
-            MedecinRadiologue m = new MedecinRadiologue(original);
-            if (m.getDispoPlanning() == null) {
-                m.setDispoPlanning(new ArrayList<>());
-            }
-
             boolean retour = false;
             while (!retour) {
-                gererPlanningView.afficherPlanning(m);
+                medecin = trouverParId(id);
+                if (medecin == null) {
+                    view.afficherMessageEchec("medecin introuvable d'id " + id);
+                    return;
+                }
+                gererPlanningView.afficherPlanning(medecin);
                 int choix = gererPlanningView.lireChoixSousMenu();
                 switch (choix) {
                     case 0:
@@ -161,27 +160,15 @@ public class MedecinRadiologueController implements Controllable {
                     case 1:
                         try {
                             Creneau c = gererPlanningView.lireCreneau();
-                            m.getDispoPlanning().add(c);
-                            modifier(m);
+                            service.ajouterCreneau(id, c);
                             view.afficherMessageSucces("Creneau ajoute.");
                         } catch (ValidationException | PersistenceException e) {
-                            // rollback in-memory add on failure
-                            List<Creneau> planning = m.getDispoPlanning();
-                            if (!planning.isEmpty()) {
-                                planning.remove(planning.size() - 1);
-                            }
-                            // reload from source to keep local copy consistent
-                            MedecinRadiologue recharge = trouverParId(id);
-                            if (recharge != null) {
-                                m.setDispoPlanning(recharge.getDispoPlanning() == null
-                                        ? new ArrayList<>() : new ArrayList<>(recharge.getDispoPlanning()));
-                            }
                             view.afficherMessageEchec(e.getMessage());
                         }
                         break;
                     case 2:
-                        List<Creneau> planning = m.getDispoPlanning();
-                        if (planning.isEmpty()) {
+                        List<Creneau> planning = medecin.getDispoPlanning();
+                        if (planning == null || planning.isEmpty()) {
                             view.afficherMessageEchec("Aucun creneau a supprimer.");
                             break;
                         }
@@ -190,12 +177,10 @@ public class MedecinRadiologueController implements Controllable {
                             view.afficherMessageEchec("Choix invalide.");
                             break;
                         }
-                        Creneau retire = planning.remove(index - 1);
                         try {
-                            modifier(m);
-                            view.afficherMessageSucces("Creneau supprime : " + retire);
+                            service.supprimerCreneau(id, index - 1);
+                            view.afficherMessageSucces("Creneau supprime.");
                         } catch (ValidationException | PersistenceException e) {
-                            planning.add(index - 1, retire);
                             view.afficherMessageEchec(e.getMessage());
                         }
                         break;

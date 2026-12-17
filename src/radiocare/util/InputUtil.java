@@ -128,7 +128,7 @@ public final class InputUtil {
         }
         menu.append("\n  0. Garder");
         while (true) {
-            int choix = lireInt(menu.toString());
+            int choix = lireInt(menu.toString() + "\n  >> ");
             if (choix == 0) {
                 return actuel;
             }
