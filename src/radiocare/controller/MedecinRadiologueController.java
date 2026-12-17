@@ -135,6 +135,8 @@ public class MedecinRadiologueController implements Controllable {
         }
     }
 
+    // TODO: maybe make gererplanning like the other menus
+    // TODO: also we may look at making all the menus have a while loop
     private void gererPlanning() {
         try {
             String id = gererPlanningView.lireId();
