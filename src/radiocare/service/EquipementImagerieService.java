@@ -52,8 +52,9 @@ public class EquipementImagerieService {
     }
 
     public void supprimer(String id) {
-        if (id == null || id.isBlank()) {
-            throw new ValidationException("ID equipement obligatoire.");
+        String err = EquipementImagerie.validerIdEquipement(id);
+        if (err != null) {
+            throw new ValidationException(err);
         }
         if (!dao.existsById(id)) {
             throw new ValidationException("Equipement introuvable : " + id);
@@ -67,8 +68,9 @@ public class EquipementImagerieService {
     }
 
     public EquipementImagerie trouverParId(String id) {
-        if (id == null || id.isBlank()) {
-            throw new ValidationException("ID equipement obligatoire.");
+        String err = EquipementImagerie.validerIdEquipement(id);
+        if (err != null) {
+            throw new ValidationException(err);
         }
         return dao.findById(id);
     }

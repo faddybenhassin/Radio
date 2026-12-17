@@ -79,7 +79,11 @@ public final class InputUtil {
 
     public static double lireDouble(String message) {
         while (true) {
-            return parseDouble(lireString(message));
+            try {
+                return parseDouble(lireString(message));
+            } catch (IllegalArgumentException e) {
+                System.out.println(e.getMessage());
+            }
         }
     }
     public static LocalTime lireTime(String message) {

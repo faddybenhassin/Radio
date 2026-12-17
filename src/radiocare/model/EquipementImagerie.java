@@ -13,6 +13,8 @@ public class EquipementImagerie {
     private double heuresRestantMaintenance;
     private StatutEquipement statut;
 
+    public EquipementImagerie() {}
+
     public EquipementImagerie(String idEquipement, TypeEquipement type, String marque, double heuresCumules, double heuresRestantMaintenance, StatutEquipement statut) {
         this.idEquipement = idEquipement;
         this.type = type;

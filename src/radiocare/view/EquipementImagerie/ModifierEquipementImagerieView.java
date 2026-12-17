@@ -21,8 +21,8 @@ public class ModifierEquipementImagerieView {
         EquipementImagerie e = new EquipementImagerie(original);
         System.out.println("taper ENTRER pour passer");
 
-        e.setMarque(lireValeur("Marque", e.getMarque(), Function.identity(), EquipementImagerie::validerMarque));
         e.setType(lireEnumOptionnel("Type d'equipement", e.getType(), TypeEquipement.class));
+        e.setMarque(lireValeur("Marque", e.getMarque(), Function.identity(), EquipementImagerie::validerMarque));
         e.setHeuresCumules(lireValeur("Heures cumulees", e.getHeuresCumules(), InputUtil::parseDouble, EquipementImagerie::validerHeuresCumules));
         e.setHeuresRestantMaintenance(lireValeur("Heures restantes avant maintenance", e.getHeuresRestantMaintenance(), InputUtil::parseDouble, EquipementImagerie::validerHeuresRestantMaintenance));
         e.setStatut(lireEnumOptionnel("Statut", e.getStatut(), StatutEquipement.class));
