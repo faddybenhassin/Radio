@@ -25,6 +25,11 @@ import radiocare.view.FactureMedicale.ListerFacturesMedicalesView;
 import radiocare.view.FactureMedicale.ModifierFactureMedicaleView;
 import radiocare.view.FactureMedicale.RechercherFactureMedicaleView;
 import radiocare.view.FactureMedicale.SupprimerFactureMedicaleView;
+import radiocare.view.Paiement.AjouterPaiementView;
+import radiocare.view.Paiement.ListerPaiementsView;
+import radiocare.view.Paiement.ModifierPaiementView;
+import radiocare.view.Paiement.RechercherPaiementView;
+import radiocare.view.Paiement.SupprimerPaiementView;
 import radiocare.view.ManipulateurRadio.AjouterManipulateurRadioView;
 import radiocare.view.ManipulateurRadio.ListerManipulateursRadioView;
 import radiocare.view.ManipulateurRadio.ModifierManipulateurRadioView;
@@ -152,6 +157,13 @@ public class Main {
         RechercherFactureMedicaleView rechercherFactureView = new RechercherFactureMedicaleView();
         ListerFacturesMedicalesView listerFacturesView = new ListerFacturesMedicalesView();
 
+        // paiement views
+        AjouterPaiementView ajouterPaiementView = new AjouterPaiementView();
+        ModifierPaiementView modifierPaiementView = new ModifierPaiementView();
+        SupprimerPaiementView supprimerPaiementView = new SupprimerPaiementView();
+        RechercherPaiementView rechercherPaiementView = new RechercherPaiementView();
+        ListerPaiementsView listerPaiementsView = new ListerPaiementsView();
+
         // controllers
         PatientController patientController = new PatientController(patientService, menuView,
                 ajouterPatientView, modifierPatientView, supprimerPatientView,
@@ -180,7 +192,9 @@ public class Main {
         FactureMedicaleController factureController = new FactureMedicaleController(factureService, menuView,
                 ajouterFactureView, modifierFactureView, supprimerFactureView,
                 rechercherFactureView, listerFacturesView);
-        PaiementController paiementController = new PaiementController(paiementService);
+        PaiementController paiementController = new PaiementController(paiementService, menuView,
+                ajouterPaiementView, modifierPaiementView, supprimerPaiementView,
+                rechercherPaiementView, listerPaiementsView);
 
         // main controller
         List<Controllable> modules = new ArrayList<>();
@@ -193,6 +207,7 @@ public class Main {
         modules.add(rdvController);
         modules.add(compteRenduController);
         modules.add(factureController);
+        modules.add(paiementController);
 
         MainController mainController = new MainController(menuView, modules);
         mainController.lancer();

@@ -16,13 +16,72 @@ public class Paiement {
     public Paiement() {
     }
 
-    public Paiement(String idPaiement, String numFacture, LocalDate datePaiement, double montantRecu, ModePaiement modePaiement, String referenceTextuellePreuve) {
+    public Paiement(Paiement other) {
+        this.idPaiement = other.idPaiement;
+        this.numFacture = other.numFacture;
+        this.datePaiement = other.datePaiement;
+        this.montantRecu = other.montantRecu;
+        this.modePaiement = other.modePaiement;
+        this.referenceTextuellePreuve = other.referenceTextuellePreuve;
+    }
+
+    public Paiement(String idPaiement, String numFacture, LocalDate datePaiement,
+                    double montantRecu, ModePaiement modePaiement, String referenceTextuellePreuve) {
         this.idPaiement = idPaiement;
         this.numFacture = numFacture;
         this.datePaiement = datePaiement;
         this.montantRecu = montantRecu;
         this.modePaiement = modePaiement;
         this.referenceTextuellePreuve = referenceTextuellePreuve;
+    }
+
+    public static String validerIdPaiement(String v) {
+        return (v == null || v.isBlank()) ? "ID paiement obligatoire." : null;
+    }
+
+    public static String validerNumFacture(String v) {
+        return (v == null || v.isBlank()) ? "Numero de facture obligatoire." : null;
+    }
+
+    public static String validerDatePaiement(LocalDate v) {
+        if (v == null) return "Date de paiement obligatoire.";
+        if (v.isAfter(LocalDate.now())) return "La date de paiement ne peut pas etre dans le futur.";
+        return null;
+    }
+
+    public static String validerMontantRecu(Double v) {
+        if (v == null) return "Montant recu obligatoire.";
+        if (v <= 0) return "Le montant recu doit etre superieur a 0.";
+        return null;
+    }
+
+    public static String validerModePaiement(ModePaiement v) {
+        return (v == null) ? "Mode de paiement obligatoire." : null;
+    }
+
+    public static String validerReferenceTextuellePreuve(String v) {
+        return (v == null || v.isBlank()) ? "Reference de la preuve de paiement obligatoire." : null;
+    }
+
+    public String valider() {
+        String e;
+        if ((e = validerIdPaiement(idPaiement)) != null) return e;
+        if ((e = validerNumFacture(numFacture)) != null) return e;
+        if ((e = validerDatePaiement(datePaiement)) != null) return e;
+        if ((e = validerMontantRecu(montantRecu)) != null) return e;
+        if ((e = validerModePaiement(modePaiement)) != null) return e;
+        if ((e = validerReferenceTextuellePreuve(referenceTextuellePreuve)) != null) return e;
+        return null;
+    }
+
+    public boolean estIdentique(Paiement other) {
+        return other != null
+                && Objects.equals(idPaiement, other.idPaiement)
+                && Objects.equals(numFacture, other.numFacture)
+                && Objects.equals(datePaiement, other.datePaiement)
+                && Double.compare(montantRecu, other.montantRecu) == 0
+                && modePaiement == other.modePaiement
+                && Objects.equals(referenceTextuellePreuve, other.referenceTextuellePreuve);
     }
 
     public String getIdPaiement() {

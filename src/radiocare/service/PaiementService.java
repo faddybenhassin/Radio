@@ -5,7 +5,6 @@ import radiocare.dao.PaiementDAO;
 import radiocare.exception.ValidationException;
 import radiocare.model.Paiement;
 
-import java.time.LocalDate;
 import java.util.List;
 
 public class PaiementService {
@@ -22,26 +21,12 @@ public class PaiementService {
         if (p == null) {
             throw new ValidationException("Paiement obligatoire.");
         }
-        if (p.getIdPaiement() == null || p.getIdPaiement().isBlank()) {
-            throw new ValidationException("ID paiement obligatoire.");
+        String erreur = p.valider();
+        if (erreur != null) {
+            throw new ValidationException(erreur);
         }
-        if (p.getNumFacture() == null || !factureDao.existsById(p.getNumFacture())) {
+        if (!factureDao.existsById(p.getNumFacture())) {
             throw new ValidationException("Facture introuvable : " + p.getNumFacture());
-        }
-        if (p.getDatePaiement() == null) {
-            throw new ValidationException("Date de paiement obligatoire.");
-        }
-        if (p.getDatePaiement().isAfter(LocalDate.now())) {
-            throw new ValidationException("La date de paiement ne peut pas etre dans le futur.");
-        }
-        if (p.getMontantRecu() <= 0) {
-            throw new ValidationException("Le montant recu doit etre superieur a 0.");
-        }
-        if (p.getModePaiement() == null) {
-            throw new ValidationException("Mode de paiement obligatoire.");
-        }
-        if (p.getReferenceTextuellePreuve() == null || p.getReferenceTextuellePreuve().isBlank()) {
-            throw new ValidationException("Reference de la preuve de paiement obligatoire.");
         }
     }
 
@@ -64,8 +49,9 @@ public class PaiementService {
     }
 
     public void supprimer(String id) {
-        if (id == null || id.isBlank()) {
-            throw new ValidationException("ID paiement obligatoire.");
+        String err = Paiement.validerIdPaiement(id);
+        if (err != null) {
+            throw new ValidationException(err);
         }
         if (!dao.existsById(id)) {
             throw new ValidationException("Paiement introuvable : " + id);
@@ -75,8 +61,9 @@ public class PaiementService {
     }
 
     public Paiement trouverParId(String id) {
-        if (id == null || id.isBlank()) {
-            throw new ValidationException("ID paiement obligatoire.");
+        String err = Paiement.validerIdPaiement(id);
+        if (err != null) {
+            throw new ValidationException(err);
         }
         return dao.findById(id);
     }
