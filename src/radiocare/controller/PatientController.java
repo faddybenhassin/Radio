@@ -47,98 +47,101 @@ public class PatientController implements Controllable {
 
     @Override
     public void demarrer() {
-        view.afficherMenu(TITRE, MENU, "Retour");
-        int choix = view.lireChoix();
-        switch (choix) {
-            case 0:
-                break;
-            case 1:
-                view.afficherTitre(MENU.getFirst());
-                Patient p = ajouterPatientView.lirePatient();
-                try {
-                    ajouter(p);
-                    view.afficherMessageSucces("Patient ajouté avec succès : " + p);
-                } catch (ValidationException | PersistenceException e) {
-                    view.afficherMessageEchec(e.getMessage());
-                }
-                break;
-            case 2:
-                view.afficherTitre(MENU.get(choix-1));
-                try {
-                    String cin = modifierPatientView.lireCIN();
-                    Patient patient = trouverParCin(cin);
+        int choix;
+        do {
+            view.afficherMenu(TITRE, MENU, "Retour");
+            choix = view.lireChoix();
+            switch (choix) {
+                case 0:
+                    break;
+                case 1:
+                    view.afficherTitre(MENU.getFirst());
+                    Patient p = ajouterPatientView.lirePatient();
+                    try {
+                        ajouter(p);
+                        view.afficherMessageSucces("Patient ajouté avec succès : " + p);
+                    } catch (ValidationException | PersistenceException e) {
+                        view.afficherMessageEchec(e.getMessage());
+                    }
+                    break;
+                case 2:
+                    view.afficherTitre(MENU.get(choix-1));
+                    try {
+                        String cin = modifierPatientView.lireCIN();
+                        Patient patient = trouverParCin(cin);
 
-                    if(patient==null){
-                        view.afficherMessageEchec("patient introuvable de cin "+cin);
-                        break;
-                    }
+                        if(patient==null){
+                            view.afficherMessageEchec("patient introuvable de cin "+cin);
+                            break;
+                        }
 
-                    Patient newPatient = modifierPatientView.modifierPatient(patient);
-                    if (patient.estIdentique(newPatient)) {
-                        view.afficherMessageInfo("Aucune modification effectuee.");
-                        break;
+                        Patient newPatient = modifierPatientView.modifierPatient(patient);
+                        if (patient.estIdentique(newPatient)) {
+                            view.afficherMessageInfo("Aucune modification effectuee.");
+                            break;
+                        }
+                        modifier(newPatient);
+                        view.afficherMessageSucces("Patient modifie avec succes");
+                    }catch(PersistenceException | ValidationException e){
+                        view.afficherMessageEchec(e.getMessage());
                     }
-                    modifier(newPatient);
-                    view.afficherMessageSucces("Patient modifie avec succes");
-                }catch(PersistenceException | ValidationException e){
-                    view.afficherMessageEchec(e.getMessage());
-                }
-                break;
-            case 3:
-                view.afficherTitre(MENU.get(choix - 1));
-                try {
-                    String cin = supprimerPatientView.lireCIN();
-                    if (!supprimerPatientView.confirmerSuppression(cin)) {
-                        view.afficherMessageEchec("Suppression annulee.");
-                        break;
+                    break;
+                case 3:
+                    view.afficherTitre(MENU.get(choix - 1));
+                    try {
+                        String cin = supprimerPatientView.lireCIN();
+                        if (!supprimerPatientView.confirmerSuppression(cin)) {
+                            view.afficherMessageEchec("Suppression annulee.");
+                            break;
+                        }
+                        supprimer(cin);
+                        view.afficherMessageSucces("Patient supprime avec succes : " + cin);
+                    } catch (ValidationException | PersistenceException e) {
+                        view.afficherMessageEchec(e.getMessage());
                     }
-                    supprimer(cin);
-                    view.afficherMessageSucces("Patient supprime avec succes : " + cin);
-                } catch (ValidationException | PersistenceException e) {
-                    view.afficherMessageEchec(e.getMessage());
-                }
-                break;
-            case 4:
-                view.afficherTitre(MENU.get(choix - 1));
-                try {
-                    String cin = rechercherPatientView.lireCIN();
-                    Patient patient = trouverParCin(cin);
-                    if (patient == null) {
-                        view.afficherMessageEchec("patient introuvable de cin " + cin);
-                        break;
+                    break;
+                case 4:
+                    view.afficherTitre(MENU.get(choix - 1));
+                    try {
+                        String cin = rechercherPatientView.lireCIN();
+                        Patient patient = trouverParCin(cin);
+                        if (patient == null) {
+                            view.afficherMessageEchec("patient introuvable de cin " + cin);
+                            break;
+                        }
+                        rechercherPatientView.afficherPatient(patient);
+                    } catch (ValidationException | PersistenceException e) {
+                        view.afficherMessageEchec(e.getMessage());
                     }
-                    rechercherPatientView.afficherPatient(patient);
-                } catch (ValidationException | PersistenceException e) {
-                    view.afficherMessageEchec(e.getMessage());
-                }
-                break;
-            case 5:
-                view.afficherTitre(MENU.get(choix-1));
-                try {
-                    List<Patient> patients = listerTous();
-                    if(patients.isEmpty()){
-                        view.afficherMessageEchec("aucun patient a afficher");
-                    }else{
-                        listerPatientsView.afficherPatients(patients);
+                    break;
+                case 5:
+                    view.afficherTitre(MENU.get(choix-1));
+                    try {
+                        List<Patient> patients = listerTous();
+                        if(patients.isEmpty()){
+                            view.afficherMessageEchec("aucun patient a afficher");
+                        }else{
+                            listerPatientsView.afficherPatients(patients);
+                        }
+                    } catch (ValidationException | PersistenceException e) {
+                        view.afficherMessageEchec(e.getMessage());
                     }
-                } catch (ValidationException | PersistenceException e) {
-                    view.afficherMessageEchec(e.getMessage());
-                }
-                break;
-            case 6:
-                view.afficherTitre(MENU.get(choix - 1));
-                try {
-                    String cin = fichePatientView.lireCIN();
-                    FichePatient fiche = createFichePatient(cin);
-                    fichePatientView.afficherFiche(fiche);
-                } catch (ValidationException | PersistenceException e) {
-                    view.afficherMessageEchec(e.getMessage());
-                }
-                break;
-            default:
-                view.afficherMessageEchec("Choix invalid");
-                break;
-        }
+                    break;
+                case 6:
+                    view.afficherTitre(MENU.get(choix - 1));
+                    try {
+                        String cin = fichePatientView.lireCIN();
+                        FichePatient fiche = createFichePatient(cin);
+                        fichePatientView.afficherFiche(fiche);
+                    } catch (ValidationException | PersistenceException e) {
+                        view.afficherMessageEchec(e.getMessage());
+                    }
+                    break;
+                default:
+                    view.afficherMessageEchec("Choix invalid");
+                    break;
+            }
+        } while (choix != 0);
     }
 
     public void ajouter(Patient p)                      { service.ajouter(p); }

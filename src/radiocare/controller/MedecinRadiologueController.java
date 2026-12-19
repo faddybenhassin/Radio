@@ -49,94 +49,95 @@ public class MedecinRadiologueController implements Controllable {
 
     @Override
     public void demarrer() {
-        view.afficherMenu(TITRE, MENU, "Retour");
-        int choix = view.lireChoix();
-        switch (choix) {
-            case 0:
-                break;
-            case 1:
-                view.afficherTitre(MENU.getFirst());
-                MedecinRadiologue m = ajouterMedecinView.lireMedecin();
-                try {
-                    ajouter(m);
-                    view.afficherMessageSucces("Medecin ajoute avec succes : " + m);
-                } catch (ValidationException | PersistenceException e) {
-                    view.afficherMessageEchec(e.getMessage());
-                }
-                break;
-            case 2:
-                view.afficherTitre(MENU.get(choix - 1));
-                try {
-                    String id = modifierMedecinView.lireId();
-                    MedecinRadiologue original = trouverParId(id);
-                    if (original == null) {
-                        view.afficherMessageEchec("medecin introuvable d'id " + id);
-                        break;
+        int choix;
+        do {
+            view.afficherMenu(TITRE, MENU, "Retour");
+            choix = view.lireChoix();
+            switch (choix) {
+                case 0:
+                    break;
+                case 1:
+                    view.afficherTitre(MENU.getFirst());
+                    MedecinRadiologue m = ajouterMedecinView.lireMedecin();
+                    try {
+                        ajouter(m);
+                        view.afficherMessageSucces("Medecin ajoute avec succes : " + m);
+                    } catch (ValidationException | PersistenceException e) {
+                        view.afficherMessageEchec(e.getMessage());
                     }
-                    MedecinRadiologue modifie = modifierMedecinView.modifierMedecin(original);
-                    if (original.estIdentique(modifie)) {
-                        view.afficherMessageInfo("Aucune modification effectuee.");
-                        break;
+                    break;
+                case 2:
+                    view.afficherTitre(MENU.get(choix - 1));
+                    try {
+                        String id = modifierMedecinView.lireId();
+                        MedecinRadiologue original = trouverParId(id);
+                        if (original == null) {
+                            view.afficherMessageEchec("medecin introuvable d'id " + id);
+                            break;
+                        }
+                        MedecinRadiologue modifie = modifierMedecinView.modifierMedecin(original);
+                        if (original.estIdentique(modifie)) {
+                            view.afficherMessageInfo("Aucune modification effectuee.");
+                            break;
+                        }
+                        modifier(modifie);
+                        view.afficherMessageSucces("Medecin modifie avec succes");
+                    } catch (ValidationException | PersistenceException e) {
+                        view.afficherMessageEchec(e.getMessage());
                     }
-                    modifier(modifie);
-                    view.afficherMessageSucces("Medecin modifie avec succes");
-                } catch (ValidationException | PersistenceException e) {
-                    view.afficherMessageEchec(e.getMessage());
-                }
-                break;
-            case 3:
-                view.afficherTitre(MENU.get(choix - 1));
-                try {
-                    String id = supprimerMedecinView.lireId();
-                    if (!supprimerMedecinView.confirmerSuppression(id)) {
-                        view.afficherMessageEchec("Suppression annulee.");
-                        break;
+                    break;
+                case 3:
+                    view.afficherTitre(MENU.get(choix - 1));
+                    try {
+                        String id = supprimerMedecinView.lireId();
+                        if (!supprimerMedecinView.confirmerSuppression(id)) {
+                            view.afficherMessageEchec("Suppression annulee.");
+                            break;
+                        }
+                        supprimer(id);
+                        view.afficherMessageSucces("Medecin supprime avec succes : " + id);
+                    } catch (ValidationException | PersistenceException e) {
+                        view.afficherMessageEchec(e.getMessage());
                     }
-                    supprimer(id);
-                    view.afficherMessageSucces("Medecin supprime avec succes : " + id);
-                } catch (ValidationException | PersistenceException e) {
-                    view.afficherMessageEchec(e.getMessage());
-                }
-                break;
-            case 4:
-                view.afficherTitre(MENU.get(choix - 1));
-                try {
-                    String id = rechercherMedecinView.lireId();
-                    MedecinRadiologue trouve = trouverParId(id);
-                    if (trouve == null) {
-                        view.afficherMessageEchec("medecin introuvable d'id " + id);
-                        break;
+                    break;
+                case 4:
+                    view.afficherTitre(MENU.get(choix - 1));
+                    try {
+                        String id = rechercherMedecinView.lireId();
+                        MedecinRadiologue trouve = trouverParId(id);
+                        if (trouve == null) {
+                            view.afficherMessageEchec("medecin introuvable d'id " + id);
+                            break;
+                        }
+                        rechercherMedecinView.afficherMedecin(trouve);
+                    } catch (ValidationException | PersistenceException e) {
+                        view.afficherMessageEchec(e.getMessage());
                     }
-                    rechercherMedecinView.afficherMedecin(trouve);
-                } catch (ValidationException | PersistenceException e) {
-                    view.afficherMessageEchec(e.getMessage());
-                }
-                break;
-            case 5:
-                view.afficherTitre(MENU.get(choix - 1));
-                try {
-                    List<MedecinRadiologue> medecins = listerTous();
-                    if (medecins.isEmpty()) {
-                        view.afficherMessageEchec("aucun medecin a afficher");
-                    } else {
-                        listerMedecinsView.afficherMedecins(medecins);
+                    break;
+                case 5:
+                    view.afficherTitre(MENU.get(choix - 1));
+                    try {
+                        List<MedecinRadiologue> medecins = listerTous();
+                        if (medecins.isEmpty()) {
+                            view.afficherMessageEchec("aucun medecin a afficher");
+                        } else {
+                            listerMedecinsView.afficherMedecins(medecins);
+                        }
+                    } catch (ValidationException | PersistenceException e) {
+                        view.afficherMessageEchec(e.getMessage());
                     }
-                } catch (ValidationException | PersistenceException e) {
-                    view.afficherMessageEchec(e.getMessage());
-                }
-                break;
-            case 6:
-                view.afficherTitre(MENU.get(choix - 1));
-                gererPlanning();
-                break;
-            default:
-                view.afficherMessageEchec("Choix invalid");
-                break;
-        }
+                    break;
+                case 6:
+                    view.afficherTitre(MENU.get(choix - 1));
+                    gererPlanning();
+                    break;
+                default:
+                    view.afficherMessageEchec("Choix invalid");
+                    break;
+            }
+        } while (choix != 0);
     }
 
-    // TODO: maybe make gererplanning like the other menus
-    // TODO: also we may look at making all the menus have a while loop
     private void gererPlanning() {
         try {
             String id = gererPlanningView.lireId();

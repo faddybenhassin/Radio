@@ -45,79 +45,84 @@ public class EquipementImagerieController implements Controllable {
 
     @Override
     public void demarrer() {
-        view.afficherMenu(TITRE, MENU, "Retour");
-        int choix = view.lireChoix();
-        switch (choix) {
-            case 1:
-                view.afficherTitre(MENU.getFirst());
-                EquipementImagerie e = ajouterEquipementView.lireEquipement();
-                try {
-                    ajouter(e);
-                    view.afficherMessageSucces("Equipement ajoute avec succes : " + e);
-                } catch (ValidationException | PersistenceException ex) {
-                    view.afficherMessageEchec(ex.getMessage());
-                }
-                break;
-            case 2:
-                view.afficherTitre(MENU.get(choix - 1));
-                try {
-                    String id = modifierEquipementView.lireId();
-                    EquipementImagerie original = trouverParId(id);
-                    if (original == null) {
-                        view.afficherMessageEchec("equipement introuvable d'id " + id);
-                        break;
+        int choix;
+        do {
+            view.afficherMenu(TITRE, MENU, "Retour");
+            choix = view.lireChoix();
+            switch (choix) {
+                case 0:
+                    break;
+                case 1:
+                    view.afficherTitre(MENU.getFirst());
+                    EquipementImagerie e = ajouterEquipementView.lireEquipement();
+                    try {
+                        ajouter(e);
+                        view.afficherMessageSucces("Equipement ajoute avec succes : " + e);
+                    } catch (ValidationException | PersistenceException ex) {
+                        view.afficherMessageEchec(ex.getMessage());
                     }
-                    EquipementImagerie modifie = modifierEquipementView.modifierEquipement(original);
-                    modifier(modifie);
-                    view.afficherMessageSucces("Equipement modifie avec succes");
-                } catch (ValidationException | PersistenceException ex) {
-                    view.afficherMessageEchec(ex.getMessage());
-                }
-                break;
-            case 3:
-                view.afficherTitre(MENU.get(choix - 1));
-                try {
-                    String id = supprimerEquipementView.lireId();
-                    if (!supprimerEquipementView.confirmerSuppression(id)) {
-                        view.afficherMessageEchec("Suppression annulee.");
-                        break;
+                    break;
+                case 2:
+                    view.afficherTitre(MENU.get(choix - 1));
+                    try {
+                        String id = modifierEquipementView.lireId();
+                        EquipementImagerie original = trouverParId(id);
+                        if (original == null) {
+                            view.afficherMessageEchec("equipement introuvable d'id " + id);
+                            break;
+                        }
+                        EquipementImagerie modifie = modifierEquipementView.modifierEquipement(original);
+                        modifier(modifie);
+                        view.afficherMessageSucces("Equipement modifie avec succes");
+                    } catch (ValidationException | PersistenceException ex) {
+                        view.afficherMessageEchec(ex.getMessage());
                     }
-                    supprimer(id);
-                    view.afficherMessageSucces("Equipement supprime avec succes : " + id);
-                } catch (ValidationException | PersistenceException ex) {
-                    view.afficherMessageEchec(ex.getMessage());
-                }
-                break;
-            case 4:
-                view.afficherTitre(MENU.get(choix - 1));
-                try {
-                    String id = rechercherEquipementView.lireId();
-                    EquipementImagerie trouve = trouverParId(id);
-                    if (trouve == null) {
-                        view.afficherMessageEchec("equipement introuvable d'id " + id);
-                        break;
+                    break;
+                case 3:
+                    view.afficherTitre(MENU.get(choix - 1));
+                    try {
+                        String id = supprimerEquipementView.lireId();
+                        if (!supprimerEquipementView.confirmerSuppression(id)) {
+                            view.afficherMessageEchec("Suppression annulee.");
+                            break;
+                        }
+                        supprimer(id);
+                        view.afficherMessageSucces("Equipement supprime avec succes : " + id);
+                    } catch (ValidationException | PersistenceException ex) {
+                        view.afficherMessageEchec(ex.getMessage());
                     }
-                    rechercherEquipementView.afficherEquipement(trouve);
-                } catch (ValidationException | PersistenceException ex) {
-                    view.afficherMessageEchec(ex.getMessage());
-                }
-                break;
-            case 5:
-                view.afficherTitre(MENU.get(choix - 1));
-                try {
-                    List<EquipementImagerie> equipements = listerTous();
-                    if (equipements.isEmpty()) {
-                        view.afficherMessageEchec("aucun equipement a afficher");
+                    break;
+                case 4:
+                    view.afficherTitre(MENU.get(choix - 1));
+                    try {
+                        String id = rechercherEquipementView.lireId();
+                        EquipementImagerie trouve = trouverParId(id);
+                        if (trouve == null) {
+                            view.afficherMessageEchec("equipement introuvable d'id " + id);
+                            break;
+                        }
+                        rechercherEquipementView.afficherEquipement(trouve);
+                    } catch (ValidationException | PersistenceException ex) {
+                        view.afficherMessageEchec(ex.getMessage());
                     }
-                    listerEquipementsView.afficherEquipements(equipements);
-                } catch (ValidationException | PersistenceException ex) {
-                    view.afficherMessageEchec(ex.getMessage());
-                }
-                break;
-            default:
-                view.afficherMessageEchec("Choix invalid");
-                break;
-        }
+                    break;
+                case 5:
+                    view.afficherTitre(MENU.get(choix - 1));
+                    try {
+                        List<EquipementImagerie> equipements = listerTous();
+                        if (equipements.isEmpty()) {
+                            view.afficherMessageEchec("aucun equipement a afficher");
+                        }
+                        listerEquipementsView.afficherEquipements(equipements);
+                    } catch (ValidationException | PersistenceException ex) {
+                        view.afficherMessageEchec(ex.getMessage());
+                    }
+                    break;
+                default:
+                    view.afficherMessageEchec("Choix invalid");
+                    break;
+            }
+        } while (choix != 0);
     }
 
     public void ajouter(EquipementImagerie e)             { service.ajouter(e); }
