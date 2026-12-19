@@ -1,7 +1,7 @@
 package radiocare.model;
 
-
 import radiocare.model.enums.CodeResultat;
+
 import java.time.LocalDate;
 import java.util.Objects;
 
@@ -13,11 +13,21 @@ public class CompteRenduMedical {
     private String transcriptionDiagnosticTextuel;
     private CodeResultat codeResultat;
 
-
     public CompteRenduMedical() {
     }
 
-    public CompteRenduMedical(String idCompteRendu, String idRdv, LocalDate date, String refOrdonnanceTextuelle, String transcriptionDiagnosticTextuel, CodeResultat codeResultat) {
+    public CompteRenduMedical(CompteRenduMedical other) {
+        this.idCompteRendu = other.idCompteRendu;
+        this.idRdv = other.idRdv;
+        this.date = other.date;
+        this.refOrdonnanceTextuelle = other.refOrdonnanceTextuelle;
+        this.transcriptionDiagnosticTextuel = other.transcriptionDiagnosticTextuel;
+        this.codeResultat = other.codeResultat;
+    }
+
+    public CompteRenduMedical(String idCompteRendu, String idRdv, LocalDate date,
+                              String refOrdonnanceTextuelle, String transcriptionDiagnosticTextuel,
+                              CodeResultat codeResultat) {
         this.idCompteRendu = idCompteRendu;
         this.idRdv = idRdv;
         this.date = date;
@@ -26,6 +36,50 @@ public class CompteRenduMedical {
         this.codeResultat = codeResultat;
     }
 
+    public static String validerIdCompteRendu(String v) {
+        return (v == null || v.isBlank()) ? "ID compte rendu obligatoire." : null;
+    }
+
+    public static String validerIdRdv(String v) {
+        return (v == null || v.isBlank()) ? "ID rendez-vous obligatoire." : null;
+    }
+
+    public static String validerDate(LocalDate v) {
+        return (v == null) ? "Date obligatoire." : null;
+    }
+
+    public static String validerRefOrdonnanceTextuelle(String v) {
+        return (v == null || v.isBlank()) ? "Reference de l'ordonnance obligatoire." : null;
+    }
+
+    public static String validerTranscriptionDiagnosticTextuel(String v) {
+        return (v == null || v.isBlank()) ? "Transcription du diagnostic obligatoire." : null;
+    }
+
+    public static String validerCodeResultat(CodeResultat v) {
+        return (v == null) ? "Code resultat obligatoire." : null;
+    }
+
+    public String valider() {
+        String e;
+        if ((e = validerIdCompteRendu(idCompteRendu)) != null) return e;
+        if ((e = validerIdRdv(idRdv)) != null) return e;
+        if ((e = validerDate(date)) != null) return e;
+        if ((e = validerRefOrdonnanceTextuelle(refOrdonnanceTextuelle)) != null) return e;
+        if ((e = validerTranscriptionDiagnosticTextuel(transcriptionDiagnosticTextuel)) != null) return e;
+        if ((e = validerCodeResultat(codeResultat)) != null) return e;
+        return null;
+    }
+
+    public boolean estIdentique(CompteRenduMedical other) {
+        return other != null
+                && Objects.equals(idCompteRendu, other.idCompteRendu)
+                && Objects.equals(idRdv, other.idRdv)
+                && Objects.equals(date, other.date)
+                && Objects.equals(refOrdonnanceTextuelle, other.refOrdonnanceTextuelle)
+                && Objects.equals(transcriptionDiagnosticTextuel, other.transcriptionDiagnosticTextuel)
+                && codeResultat == other.codeResultat;
+    }
 
     public String getIdCompteRendu() {
         return idCompteRendu;
@@ -74,7 +128,6 @@ public class CompteRenduMedical {
     public void setCodeResultat(CodeResultat codeResultat) {
         this.codeResultat = codeResultat;
     }
-
 
     @Override
     public boolean equals(Object o) {

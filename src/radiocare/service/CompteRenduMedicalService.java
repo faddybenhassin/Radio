@@ -21,23 +21,12 @@ public class CompteRenduMedicalService {
         if (c == null) {
             throw new ValidationException("Compte rendu obligatoire.");
         }
-        if (c.getIdCompteRendu() == null || c.getIdCompteRendu().isBlank()) {
-            throw new ValidationException("ID compte rendu obligatoire.");
+        String erreur = c.valider();
+        if (erreur != null) {
+            throw new ValidationException(erreur);
         }
-        if (c.getIdRdv() == null || !rdvDao.existsById(c.getIdRdv())) {
+        if (!rdvDao.existsById(c.getIdRdv())) {
             throw new ValidationException("Rendez-vous introuvable : " + c.getIdRdv());
-        }
-        if (c.getDate() == null) {
-            throw new ValidationException("Date obligatoire.");
-        }
-        if (c.getRefOrdonnanceTextuelle() == null || c.getRefOrdonnanceTextuelle().isBlank()) {
-            throw new ValidationException("Reference de l'ordonnance obligatoire.");
-        }
-        if (c.getTranscriptionDiagnosticTextuel() == null || c.getTranscriptionDiagnosticTextuel().isBlank()) {
-            throw new ValidationException("Transcription du diagnostic obligatoire.");
-        }
-        if (c.getCodeResultat() == null) {
-            throw new ValidationException("Code resultat obligatoire.");
         }
     }
 
@@ -58,8 +47,9 @@ public class CompteRenduMedicalService {
     }
 
     public void supprimer(String id) {
-        if (id == null || id.isBlank()) {
-            throw new ValidationException("ID compte rendu obligatoire.");
+        String err = CompteRenduMedical.validerIdCompteRendu(id);
+        if (err != null) {
+            throw new ValidationException(err);
         }
         if (!dao.existsById(id)) {
             throw new ValidationException("Compte rendu introuvable : " + id);
@@ -68,8 +58,9 @@ public class CompteRenduMedicalService {
     }
 
     public CompteRenduMedical trouverParId(String id) {
-        if (id == null || id.isBlank()) {
-            throw new ValidationException("ID compte rendu obligatoire.");
+        String err = CompteRenduMedical.validerIdCompteRendu(id);
+        if (err != null) {
+            throw new ValidationException(err);
         }
         return dao.findById(id);
     }
