@@ -1,0 +1,10 @@
+[
+  {
+    "idSalle": "098765432",
+    "nom": "salle 1",
+    "numeroEtage": 2,
+    "typeSalle": "TABLE_RX",
+    "normeBlindagePlomb": "40",
+    "statutDispo": false
+  }
+]

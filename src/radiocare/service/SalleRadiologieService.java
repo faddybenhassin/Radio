@@ -26,25 +26,15 @@ public class SalleRadiologieService {
         if (s == null) {
             throw new ValidationException("Salle obligatoire.");
         }
-        if (s.getIdSalle() == null || s.getIdSalle().isBlank()) {
-            throw new ValidationException("ID salle obligatoire.");
-        }
-        if (s.getNom() == null || s.getNom().isBlank()) {
-            throw new ValidationException("Nom de salle obligatoire.");
-        }
-        if (s.getNumeroEtage() < 0) {
-            throw new ValidationException("Le numero d'etage ne peut pas etre negatif.");
-        }
-        if (s.getTypeSalle() == null) {
-            throw new ValidationException("Type de salle obligatoire.");
-        }
-        if (s.getNormeBlindagePlomb() == null || s.getNormeBlindagePlomb().isBlank()) {
-            throw new ValidationException("Norme de blindage plomb obligatoire.");
-        }
         // a room may have no equipment yet: blank means "aucun"
         if (s.getEquipementAttribueId() != null && s.getEquipementAttribueId().isBlank()) {
             s.setEquipementAttribueId(null);
         }
+        String erreur = s.valider();
+        if (erreur != null) {
+            throw new ValidationException(erreur);
+        }
+
         String idEquipement = s.getEquipementAttribueId();
         if (idEquipement != null) {
             EquipementImagerie equipement = equipementDao.findById(idEquipement);
@@ -64,10 +54,10 @@ public class SalleRadiologieService {
     }
 
     public void ajouter(SalleRadiologie s) {
-        if (s != null && s.getIdSalle() != null && dao.existsById(s.getIdSalle())) {
+        valider(s);
+        if (dao.existsById(s.getIdSalle())) {
             throw new ValidationException("Salle deja existante : " + s.getIdSalle());
         }
-        valider(s);
         dao.save(s);
     }
 
@@ -80,8 +70,9 @@ public class SalleRadiologieService {
     }
 
     public void supprimer(String id) {
-        if (id == null || id.isBlank()) {
-            throw new ValidationException("ID salle obligatoire.");
+        String err = SalleRadiologie.validerIdSalle(id);
+        if (err != null) {
+            throw new ValidationException(err);
         }
         if (!dao.existsById(id)) {
             throw new ValidationException("Salle introuvable : " + id);
@@ -95,8 +86,9 @@ public class SalleRadiologieService {
     }
 
     public SalleRadiologie trouverParId(String id) {
-        if (id == null || id.isBlank()) {
-            throw new ValidationException("ID salle obligatoire.");
+        String err = SalleRadiologie.validerIdSalle(id);
+        if (err != null) {
+            throw new ValidationException(err);
         }
         return dao.findById(id);
     }

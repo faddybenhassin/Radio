@@ -3,7 +3,7 @@ package radiocare.model;
 import java.util.Objects;
 import radiocare.model.enums.TypeEquipement;
 
-public class SalleRadiologie{
+public class SalleRadiologie {
     private String idSalle;
 
     private String nom;
@@ -19,7 +19,20 @@ public class SalleRadiologie{
 
     private boolean statutDispo;
 
-    public SalleRadiologie(String idSalle, String nom, int numeroEtage, TypeEquipement typeSalle, String equipementAttribueId, String normeBlindagePlomb, boolean statutDispo) {
+    public SalleRadiologie() {}
+
+    public SalleRadiologie(SalleRadiologie other) {
+        this.idSalle = other.idSalle;
+        this.nom = other.nom;
+        this.numeroEtage = other.numeroEtage;
+        this.typeSalle = other.typeSalle;
+        this.equipementAttribueId = other.equipementAttribueId;
+        this.normeBlindagePlomb = other.normeBlindagePlomb;
+        this.statutDispo = other.statutDispo;
+    }
+
+    public SalleRadiologie(String idSalle, String nom, int numeroEtage, TypeEquipement typeSalle,
+                           String equipementAttribueId, String normeBlindagePlomb, boolean statutDispo) {
         this.idSalle = idSalle;
         this.nom = nom;
         this.numeroEtage = numeroEtage;
@@ -27,6 +40,49 @@ public class SalleRadiologie{
         this.equipementAttribueId = equipementAttribueId;
         this.normeBlindagePlomb = normeBlindagePlomb;
         this.statutDispo = statutDispo;
+    }
+
+    public static String validerIdSalle(String v) {
+        return (v == null || v.isBlank()) ? "ID salle obligatoire." : null;
+    }
+
+    public static String validerNom(String v) {
+        return (v == null || v.isBlank()) ? "Nom de salle obligatoire." : null;
+    }
+
+    public static String validerNumeroEtage(Integer v) {
+        if (v == null) return "Numero d'etage obligatoire.";
+        if (v < 0) return "Le numero d'etage ne peut pas etre negatif.";
+        return null;
+    }
+
+    public static String validerTypeSalle(TypeEquipement v) {
+        return (v == null) ? "Type de salle obligatoire." : null;
+    }
+
+    public static String validerNormeBlindagePlomb(String v) {
+        return (v == null || v.isBlank()) ? "Norme de blindage plomb obligatoire." : null;
+    }
+
+    public String valider() {
+        String e;
+        if ((e = validerIdSalle(idSalle)) != null) return e;
+        if ((e = validerNom(nom)) != null) return e;
+        if ((e = validerNumeroEtage(numeroEtage)) != null) return e;
+        if ((e = validerTypeSalle(typeSalle)) != null) return e;
+        if ((e = validerNormeBlindagePlomb(normeBlindagePlomb)) != null) return e;
+        return null;
+    }
+
+    public boolean estIdentique(SalleRadiologie other) {
+        return other != null
+                && Objects.equals(idSalle, other.idSalle)
+                && Objects.equals(nom, other.nom)
+                && numeroEtage == other.numeroEtage
+                && typeSalle == other.typeSalle
+                && Objects.equals(equipementAttribueId, other.equipementAttribueId)
+                && Objects.equals(normeBlindagePlomb, other.normeBlindagePlomb)
+                && statutDispo == other.statutDispo;
     }
 
     public String getIdSalle() {

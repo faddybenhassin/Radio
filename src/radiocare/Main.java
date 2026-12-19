@@ -27,6 +27,11 @@ import radiocare.view.Patient.ListerPatientsView;
 import radiocare.view.Patient.ModifierPatientView;
 import radiocare.view.Patient.RechercherPatientView;
 import radiocare.view.Patient.SupprimerPatientView;
+import radiocare.view.SalleRadiologie.AjouterSalleRadiologieView;
+import radiocare.view.SalleRadiologie.ListerSallesRadiologieView;
+import radiocare.view.SalleRadiologie.ModifierSalleRadiologieView;
+import radiocare.view.SalleRadiologie.RechercherSalleRadiologieView;
+import radiocare.view.SalleRadiologie.SupprimerSalleRadiologieView;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -92,6 +97,13 @@ public class Main {
         RechercherManipulateurRadioView rechercherManipulateurView = new RechercherManipulateurRadioView();
         ListerManipulateursRadioView listerManipulateursView = new ListerManipulateursRadioView();
 
+        // salle radiologie views
+        AjouterSalleRadiologieView ajouterSalleView = new AjouterSalleRadiologieView();
+        ModifierSalleRadiologieView modifierSalleView = new ModifierSalleRadiologieView();
+        SupprimerSalleRadiologieView supprimerSalleView = new SupprimerSalleRadiologieView();
+        RechercherSalleRadiologieView rechercherSalleView = new RechercherSalleRadiologieView();
+        ListerSallesRadiologieView listerSallesView = new ListerSallesRadiologieView();
+
         // controllers
         PatientController patientController = new PatientController(patientService, menuView,
                 ajouterPatientView, modifierPatientView, supprimerPatientView,
@@ -105,7 +117,9 @@ public class Main {
         EquipementImagerieController equipementController = new EquipementImagerieController(
                 equipementService, menuView, ajouterEquipementView, modifierEquipementView,
                 supprimerEquipementView, rechercherEquipementView, listerEquipementsView);
-        SalleRadiologieController salleController = new SalleRadiologieController(salleService);
+        SalleRadiologieController salleController = new SalleRadiologieController(salleService, menuView,
+                ajouterSalleView, modifierSalleView, supprimerSalleView,
+                rechercherSalleView, listerSallesView);
         ExamenMedicalController examenController = new ExamenMedicalController(examenService);
         RendezVousController rdvController = new RendezVousController(rdvService);
         CompteRenduMedicalController compteRenduController = new CompteRenduMedicalController(compteRenduService);
@@ -118,6 +132,7 @@ public class Main {
         modules.add(equipementController);
         modules.add(medecinController);
         modules.add(manipController);
+        modules.add(salleController);
 
         MainController mainController = new MainController(menuView, modules);
         mainController.lancer();
