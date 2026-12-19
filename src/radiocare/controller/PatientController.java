@@ -65,13 +65,13 @@ public class PatientController implements Controllable {
                     }
                     break;
                 case 2:
-                    view.afficherTitre(MENU.get(choix-1));
+                    view.afficherTitre(MENU.get(choix - 1));
                     try {
                         String cin = modifierPatientView.lireCIN();
                         Patient patient = trouverParCin(cin);
 
-                        if(patient==null){
-                            view.afficherMessageEchec("patient introuvable de cin "+cin);
+                        if (patient == null) {
+                            view.afficherMessageEchec("patient introuvable de cin " + cin);
                             break;
                         }
 
@@ -82,7 +82,7 @@ public class PatientController implements Controllable {
                         }
                         modifier(newPatient);
                         view.afficherMessageSucces("Patient modifie avec succes");
-                    }catch(PersistenceException | ValidationException e){
+                    } catch (ValidationException | PersistenceException e) {
                         view.afficherMessageEchec(e.getMessage());
                     }
                     break;
@@ -115,12 +115,12 @@ public class PatientController implements Controllable {
                     }
                     break;
                 case 5:
-                    view.afficherTitre(MENU.get(choix-1));
+                    view.afficherTitre(MENU.get(choix - 1));
                     try {
                         List<Patient> patients = listerTous();
-                        if(patients.isEmpty()){
+                        if (patients.isEmpty()) {
                             view.afficherMessageEchec("aucun patient a afficher");
-                        }else{
+                        } else {
                             listerPatientsView.afficherPatients(patients);
                         }
                     } catch (ValidationException | PersistenceException e) {

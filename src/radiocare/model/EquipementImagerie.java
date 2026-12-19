@@ -72,6 +72,16 @@ public class EquipementImagerie {
         return null;
     }
 
+    public boolean estIdentique(EquipementImagerie other) {
+        return other != null
+                && Objects.equals(idEquipement, other.idEquipement)
+                && type == other.type
+                && Objects.equals(marque, other.marque)
+                && Double.compare(heuresCumules, other.heuresCumules) == 0
+                && Double.compare(heuresRestantMaintenance, other.heuresRestantMaintenance) == 0
+                && statut == other.statut;
+    }
+
     public String getIdEquipement() {
         return idEquipement;
     }

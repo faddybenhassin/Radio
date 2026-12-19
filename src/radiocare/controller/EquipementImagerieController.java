@@ -72,6 +72,10 @@ public class EquipementImagerieController implements Controllable {
                             break;
                         }
                         EquipementImagerie modifie = modifierEquipementView.modifierEquipement(original);
+                        if (original.estIdentique(modifie)) {
+                            view.afficherMessageInfo("Aucune modification effectuee.");
+                            break;
+                        }
                         modifier(modifie);
                         view.afficherMessageSucces("Equipement modifie avec succes");
                     } catch (ValidationException | PersistenceException ex) {
@@ -112,8 +116,9 @@ public class EquipementImagerieController implements Controllable {
                         List<EquipementImagerie> equipements = listerTous();
                         if (equipements.isEmpty()) {
                             view.afficherMessageEchec("aucun equipement a afficher");
+                        } else {
+                            listerEquipementsView.afficherEquipements(equipements);
                         }
-                        listerEquipementsView.afficherEquipements(equipements);
                     } catch (ValidationException | PersistenceException ex) {
                         view.afficherMessageEchec(ex.getMessage());
                     }
