@@ -22,26 +22,9 @@ public class ManipulateurRadioService {
         if (m == null) {
             throw new ValidationException("Manipulateur obligatoire.");
         }
-        if (m.getIdManip() == null || m.getIdManip().isBlank()) {
-            throw new ValidationException("ID manipulateur obligatoire.");
-        }
-        if (m.getCin() == null || !m.getCin().matches("\\d{8}")) {
-            throw new ValidationException("CIN doit contenir exactement 8 chiffres.");
-        }
-        if (m.getNom() == null || m.getNom().isBlank()) {
-            throw new ValidationException("Nom obligatoire.");
-        }
-        if (m.getPrenom() == null || m.getPrenom().isBlank()) {
-            throw new ValidationException("Prenom obligatoire.");
-        }
-        if (m.getHabilitations() == null || m.getHabilitations().isEmpty()) {
-            throw new ValidationException("Au moins une habilitation est obligatoire.");
-        }
-        if (m.getTarifHoraire() < 0) {
-            throw new ValidationException("Le tarif horaire ne peut pas etre negatif.");
-        }
-        if (m.getHeuresGarde() < 0) {
-            throw new ValidationException("Les heures de garde ne peuvent pas etre negatives.");
+        String erreur = m.valider();
+        if (erreur != null) {
+            throw new ValidationException(erreur);
         }
     }
 
@@ -72,8 +55,9 @@ public class ManipulateurRadioService {
     }
 
     public void supprimer(String id) {
-        if (id == null || id.isBlank()) {
-            throw new ValidationException("ID manipulateur obligatoire.");
+        String err = ManipulateurRadio.validerIdManip(id);
+        if (err != null) {
+            throw new ValidationException(err);
         }
         if (!dao.existsById(id)) {
             throw new ValidationException("Manipulateur introuvable : " + id);
@@ -87,8 +71,9 @@ public class ManipulateurRadioService {
     }
 
     public ManipulateurRadio trouverParId(String id) {
-        if (id == null || id.isBlank()) {
-            throw new ValidationException("ID manipulateur obligatoire.");
+        String err = ManipulateurRadio.validerIdManip(id);
+        if (err != null) {
+            throw new ValidationException(err);
         }
         return dao.findById(id);
     }

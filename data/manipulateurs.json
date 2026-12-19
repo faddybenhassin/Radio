@@ -1,0 +1,15 @@
+[
+  {
+    "idManip": "12345678",
+    "cin": "12345678",
+    "nom": "deez",
+    "prenom": "nyts",
+    "habilitations": [
+      "IRM",
+      "SCANNER"
+    ],
+    "tarifHoraire": 40.0,
+    "heuresGarde": 2.0,
+    "statutDispo": false
+  }
+]

@@ -2,9 +2,9 @@ package radiocare.model;
 
 import radiocare.model.enums.Habilitation;
 
+import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
-import java.util.HashSet;
 
 public class ManipulateurRadio {
 
@@ -23,15 +23,89 @@ public class ManipulateurRadio {
 
     private boolean statutDispo;
 
-    public ManipulateurRadio(String idManip, String cin, String nom, String prenom, Set<Habilitation> habilitations, double tarifHoraire, double heuresGarde, boolean statutDispo) {
+    public ManipulateurRadio() {}
+
+    public ManipulateurRadio(ManipulateurRadio other) {
+        this.idManip = other.idManip;
+        this.cin = other.cin;
+        this.nom = other.nom;
+        this.prenom = other.prenom;
+        this.habilitations = other.habilitations == null
+                ? new HashSet<>()
+                : new HashSet<>(other.habilitations);
+        this.tarifHoraire = other.tarifHoraire;
+        this.heuresGarde = other.heuresGarde;
+        this.statutDispo = other.statutDispo;
+    }
+
+    public ManipulateurRadio(String idManip, String cin, String nom, String prenom,
+                             Set<Habilitation> habilitations, double tarifHoraire,
+                             double heuresGarde, boolean statutDispo) {
         this.idManip = idManip;
         this.cin = cin;
         this.nom = nom;
         this.prenom = prenom;
-        this.habilitations = habilitations;
+        this.habilitations = habilitations == null ? new HashSet<>() : new HashSet<>(habilitations);
         this.tarifHoraire = tarifHoraire;
         this.heuresGarde = heuresGarde;
         this.statutDispo = statutDispo;
+    }
+
+    public static String validerIdManip(String v) {
+        return (v == null || v.isBlank()) ? "ID manipulateur obligatoire." : null;
+    }
+
+    public static String validerCin(String v) {
+        if (v == null || v.isBlank()) return "CIN obligatoire.";
+        return v.matches("\\d{8}") ? null : "CIN doit contenir exactement 8 chiffres.";
+    }
+
+    public static String validerNom(String v) {
+        return (v == null || v.isBlank()) ? "Nom obligatoire." : null;
+    }
+
+    public static String validerPrenom(String v) {
+        return (v == null || v.isBlank()) ? "Prenom obligatoire." : null;
+    }
+
+    public static String validerHabilitations(Set<Habilitation> v) {
+        return (v == null || v.isEmpty()) ? "Au moins une habilitation est obligatoire." : null;
+    }
+
+    public static String validerTarifHoraire(Double v) {
+        if (v == null) return "Tarif horaire obligatoire.";
+        if (v < 0) return "Le tarif horaire ne peut pas etre negatif.";
+        return null;
+    }
+
+    public static String validerHeuresGarde(Double v) {
+        if (v == null) return "Heures de garde obligatoires.";
+        if (v < 0) return "Les heures de garde ne peuvent pas etre negatives.";
+        return null;
+    }
+
+    public String valider() {
+        String e;
+        if ((e = validerIdManip(idManip)) != null) return e;
+        if ((e = validerCin(cin)) != null) return e;
+        if ((e = validerNom(nom)) != null) return e;
+        if ((e = validerPrenom(prenom)) != null) return e;
+        if ((e = validerHabilitations(habilitations)) != null) return e;
+        if ((e = validerTarifHoraire(tarifHoraire)) != null) return e;
+        if ((e = validerHeuresGarde(heuresGarde)) != null) return e;
+        return null;
+    }
+
+    public boolean estIdentique(ManipulateurRadio other) {
+        return other != null
+                && Objects.equals(idManip, other.idManip)
+                && Objects.equals(cin, other.cin)
+                && Objects.equals(nom, other.nom)
+                && Objects.equals(prenom, other.prenom)
+                && Objects.equals(habilitations, other.habilitations)
+                && Double.compare(tarifHoraire, other.tarifHoraire) == 0
+                && Double.compare(heuresGarde, other.heuresGarde) == 0
+                && statutDispo == other.statutDispo;
     }
 
     public String getIdManip() {

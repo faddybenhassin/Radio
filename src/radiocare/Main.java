@@ -10,6 +10,11 @@ import radiocare.view.EquipementImagerie.ListerEquipementsImagerieView;
 import radiocare.view.EquipementImagerie.ModifierEquipementImagerieView;
 import radiocare.view.EquipementImagerie.RechercherEquipementImagerieView;
 import radiocare.view.EquipementImagerie.SupprimerEquipementImagerieView;
+import radiocare.view.ManipulateurRadio.AjouterManipulateurRadioView;
+import radiocare.view.ManipulateurRadio.ListerManipulateursRadioView;
+import radiocare.view.ManipulateurRadio.ModifierManipulateurRadioView;
+import radiocare.view.ManipulateurRadio.RechercherManipulateurRadioView;
+import radiocare.view.ManipulateurRadio.SupprimerManipulateurRadioView;
 import radiocare.view.MedecinRadiologue.AjouterMedecinRadiologueView;
 import radiocare.view.MedecinRadiologue.GererPlanningMedecinRadiologueView;
 import radiocare.view.MedecinRadiologue.ListerMedecinsRadiologueView;
@@ -80,6 +85,13 @@ public class Main {
         ListerMedecinsRadiologueView listerMedecinsView = new ListerMedecinsRadiologueView();
         GererPlanningMedecinRadiologueView gererPlanningMedecinView = new GererPlanningMedecinRadiologueView();
 
+        // manipulateur radio views
+        AjouterManipulateurRadioView ajouterManipulateurView = new AjouterManipulateurRadioView();
+        ModifierManipulateurRadioView modifierManipulateurView = new ModifierManipulateurRadioView();
+        SupprimerManipulateurRadioView supprimerManipulateurView = new SupprimerManipulateurRadioView();
+        RechercherManipulateurRadioView rechercherManipulateurView = new RechercherManipulateurRadioView();
+        ListerManipulateursRadioView listerManipulateursView = new ListerManipulateursRadioView();
+
         // controllers
         PatientController patientController = new PatientController(patientService, menuView,
                 ajouterPatientView, modifierPatientView, supprimerPatientView,
@@ -87,7 +99,9 @@ public class Main {
         MedecinRadiologueController medecinController = new MedecinRadiologueController(medecinService, menuView,
                 ajouterMedecinView, modifierMedecinView, supprimerMedecinView,
                 rechercherMedecinView, listerMedecinsView, gererPlanningMedecinView);
-        ManipulateurRadioController manipController = new ManipulateurRadioController(manipService);
+        ManipulateurRadioController manipController = new ManipulateurRadioController(manipService, menuView,
+                ajouterManipulateurView, modifierManipulateurView, supprimerManipulateurView,
+                rechercherManipulateurView, listerManipulateursView);
         EquipementImagerieController equipementController = new EquipementImagerieController(
                 equipementService, menuView, ajouterEquipementView, modifierEquipementView,
                 supprimerEquipementView, rechercherEquipementView, listerEquipementsView);
@@ -103,6 +117,7 @@ public class Main {
         modules.add(patientController);
         modules.add(equipementController);
         modules.add(medecinController);
+        modules.add(manipController);
 
         MainController mainController = new MainController(menuView, modules);
         mainController.lancer();
