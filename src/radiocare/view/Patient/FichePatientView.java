@@ -2,6 +2,7 @@ package radiocare.view.Patient;
 
 import radiocare.model.ExamenMedical;
 import radiocare.model.FichePatient;
+import radiocare.model.LigneHistorique;
 
 import static radiocare.util.InputUtil.lireString;
 
@@ -27,11 +28,14 @@ public class FichePatientView {
         }
 
         System.out.println("--- Examens ---");
-        if (fiche.examens() == null || fiche.examens().isEmpty()) {
+        if (fiche.historique() == null || fiche.historique().isEmpty()) {
             System.out.println("Aucun examen realise");
         } else {
-            for (ExamenMedical examen : fiche.examens()) {
-                System.out.println("- " + examen);
+            for (LigneHistorique l : fiche.historique()) {
+                ExamenMedical e = l.examen();
+                System.out.printf("- %s | %s / %s / %s / %d min / %.2f DT HT%n",
+                        l.rdv().getDate(), e.getIdExamen(), e.getCodeActe(),
+                        e.getLibelle(), e.getDureeEstimeeMinutes(), e.getTarifHt());
             }
         }
 

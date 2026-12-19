@@ -10,6 +10,7 @@ import radiocare.exception.ValidationException;
 import radiocare.model.ExamenMedical;
 import radiocare.model.FactureMedicale;
 import radiocare.model.FichePatient;
+import radiocare.model.LigneHistorique;
 import radiocare.model.Paiement;
 import radiocare.model.Patient;
 import radiocare.model.RendezVous;
@@ -118,13 +119,13 @@ public class PatientService {
             throw new ValidationException("Patient introuvable : " + cin);
         }
 
-        List<ExamenMedical> examens = new ArrayList<>();
+        List<LigneHistorique> historique = new ArrayList<>();
         for (RendezVous r : rdvDao.findAll()) {
             if (cin.equals(r.getIdPatient()) && r.getStatut() == StatutRendezVous.REALISE) {
                 String idExam = r.getIdExam();
                 ExamenMedical ex = idExam == null ? null : examenDao.findById(idExam);
                 if (ex != null) {
-                    examens.add(ex);
+                    historique.add(new LigneHistorique(r, ex));
                 } else {
                     System.err.println("Examen introuvable pour le RDV " + r.getIdRdv());
                 }
@@ -156,6 +157,6 @@ public class PatientService {
 
         double restePayee = Math.max(0, partPatient - montantPayee);
 
-        return new FichePatient(patient, examens, montantTotalActes, montantAssurance, montantPayee, restePayee);
+        return new FichePatient(patient, historique, montantTotalActes, montantAssurance, montantPayee, restePayee);
     }
 }
