@@ -45,40 +45,29 @@ public class RendezVousService {
         if (r == null) {
             throw new ValidationException("Rendez-vous obligatoire.");
         }
-        if (r.getIdRdv() == null || r.getIdRdv().isBlank()) {
-            throw new ValidationException("ID rendez-vous obligatoire.");
+        String erreur = r.valider();
+        if (erreur != null) {
+            throw new ValidationException(erreur);
         }
-        if (r.getDate() == null) {
-            throw new ValidationException("Date obligatoire.");
-        }
-        if (r.getHeureDebut() == null) {
-            throw new ValidationException("Heure de debut obligatoire.");
-        }
-        if (r.getIdPatient() == null || !patientDao.existsById(r.getIdPatient())) {
+        if (!patientDao.existsById(r.getIdPatient())) {
             throw new ValidationException("Patient introuvable : " + r.getIdPatient());
         }
-        if (r.getIdMedecin() == null || !medecinDao.existsById(r.getIdMedecin())) {
+        if (!medecinDao.existsById(r.getIdMedecin())) {
             throw new ValidationException("Medecin introuvable : " + r.getIdMedecin());
         }
-        if (r.getIdManip() == null || !manipDao.existsById(r.getIdManip())) {
+        if (!manipDao.existsById(r.getIdManip())) {
             throw new ValidationException("Manipulateur introuvable : " + r.getIdManip());
         }
-        if (r.getIdSalle() == null || !salleDao.existsById(r.getIdSalle())) {
+        if (!salleDao.existsById(r.getIdSalle())) {
             throw new ValidationException("Salle introuvable : " + r.getIdSalle());
         }
-        ExamenMedical examen = r.getIdExam() == null ? null : examenDao.findById(r.getIdExam());
+        ExamenMedical examen = examenDao.findById(r.getIdExam());
         if (examen == null) {
             throw new ValidationException("Examen introuvable : " + r.getIdExam());
         }
         // 0 means "use the examen's estimated duration"
         if (r.getDureeMinutes() == 0) {
             r.setDureeMinutes(examen.getDureeEstimeeMinutes());
-        }
-        if (r.getDureeMinutes() < 0) {
-            throw new ValidationException("La duree ne peut pas etre negative.");
-        }
-        if (r.getStatut() == null) {
-            throw new ValidationException("Statut obligatoire.");
         }
     }
 
@@ -105,8 +94,9 @@ public class RendezVousService {
     }
 
     public void supprimer(String id) {
-        if (id == null || id.isBlank()) {
-            throw new ValidationException("ID rendez-vous obligatoire.");
+        String err = RendezVous.validerIdRdv(id);
+        if (err != null) {
+            throw new ValidationException(err);
         }
         if (!dao.existsById(id)) {
             throw new ValidationException("Rendez-vous introuvable : " + id);
@@ -125,8 +115,9 @@ public class RendezVousService {
     }
 
     public RendezVous trouverParId(String id) {
-        if (id == null || id.isBlank()) {
-            throw new ValidationException("ID rendez-vous obligatoire.");
+        String err = RendezVous.validerIdRdv(id);
+        if (err != null) {
+            throw new ValidationException(err);
         }
         return dao.findById(id);
     }

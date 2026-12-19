@@ -86,12 +86,20 @@ public final class InputUtil {
             }
         }
     }
+    public static LocalTime parseTime(String s) {
+        try {
+            return LocalTime.parse(s.trim());
+        } catch (DateTimeParseException e) {
+            throw new IllegalArgumentException("Format d'heure invalide (HH:MM).");
+        }
+    }
+
     public static LocalTime lireTime(String message) {
         while (true) {
             try {
-                return LocalTime.parse(lireString(message).trim());
-            } catch (DateTimeParseException e) {
-                System.out.println("Format d'heure invalide (HH:MM).");
+                return parseTime(lireString(message));
+            } catch (IllegalArgumentException e) {
+                System.out.println(e.getMessage());
             }
         }
     }
