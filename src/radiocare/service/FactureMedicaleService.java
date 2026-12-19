@@ -32,9 +32,7 @@ public class FactureMedicaleService {
         if (f == null) {
             throw new ValidationException("Facture obligatoire.");
         }
-        if (f.getNumFacture() == null || f.getNumFacture().isBlank()) {
-            throw new ValidationException("Numero de facture obligatoire.");
-        }
+
         RendezVous rdv = f.getIdRdv() == null ? null : rdvDao.findById(f.getIdRdv());
         if (rdv == null) {
             throw new ValidationException("Rendez-vous introuvable : " + f.getIdRdv());
@@ -46,29 +44,26 @@ public class FactureMedicaleService {
             throw new ValidationException("Le patient " + f.getIdPatient() + " ne correspond pas au patient du RDV ("
                     + rdv.getIdPatient() + ").");
         }
+
+        double ttc = arrondir(f.getMontantHt() * (1 + f.getTauxTva()));
+        f.setMontantTtc(ttc);
+        f.setPartPatient(arrondir(ttc - f.getPartAssurance()));
+
+        String erreur = f.valider();
+        if (erreur != null) {
+            throw new ValidationException(erreur);
+        }
+
         // one invoice per RDV
         for (FactureMedicale autre : dao.findAll()) {
             if (f.getIdRdv().equals(autre.getIdRdv()) && !autre.getNumFacture().equals(f.getNumFacture())) {
                 throw new ValidationException("Le RDV " + f.getIdRdv() + " a deja la facture " + autre.getNumFacture());
             }
         }
-        if (f.getMontantHt() < 0) {
-            throw new ValidationException("Le montant HT ne peut pas etre negatif.");
-        }
-        if (f.getPartAssurance() < 0) {
-            throw new ValidationException("La part assurance ne peut pas etre negative.");
-        }
-        if (f.getStatutPaiement() == null) {
-            throw new ValidationException("Statut de paiement obligatoire.");
-        }
-
-        double ttc = arrondir(f.getMontantHt() * (1 + f.getTauxTva()));
         if (f.getPartAssurance() > ttc) {
             throw new ValidationException("La part assurance (" + f.getPartAssurance()
                     + ") depasse le montant TTC (" + ttc + ").");
         }
-        f.setMontantTtc(ttc);
-        f.setPartPatient(arrondir(ttc - f.getPartAssurance()));
     }
 
     public void ajouter(FactureMedicale f) {
@@ -91,8 +86,9 @@ public class FactureMedicaleService {
     }
 
     public void supprimer(String numFacture) {
-        if (numFacture == null || numFacture.isBlank()) {
-            throw new ValidationException("Numero de facture obligatoire.");
+        String err = FactureMedicale.validerNumFacture(numFacture);
+        if (err != null) {
+            throw new ValidationException(err);
         }
         if (!dao.existsById(numFacture)) {
             throw new ValidationException("Facture introuvable : " + numFacture);
@@ -106,8 +102,9 @@ public class FactureMedicaleService {
     }
 
     public FactureMedicale trouverParId(String numFacture) {
-        if (numFacture == null || numFacture.isBlank()) {
-            throw new ValidationException("Numero de facture obligatoire.");
+        String err = FactureMedicale.validerNumFacture(numFacture);
+        if (err != null) {
+            throw new ValidationException(err);
         }
         return dao.findById(numFacture);
     }
