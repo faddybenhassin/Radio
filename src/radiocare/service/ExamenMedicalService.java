@@ -22,20 +22,9 @@ public class ExamenMedicalService {
         if (e == null) {
             throw new ValidationException("Examen obligatoire.");
         }
-        if (e.getIdExamen() == null || e.getIdExamen().isBlank()) {
-            throw new ValidationException("ID examen obligatoire.");
-        }
-        if (e.getCodeActe() == null || e.getCodeActe().isBlank()) {
-            throw new ValidationException("Code acte obligatoire.");
-        }
-        if (e.getLibelle() == null) {
-            throw new ValidationException("Libelle obligatoire.");
-        }
-        if (e.getDureeEstimeeMinutes() <= 0) {
-            throw new ValidationException("La duree estimee doit etre superieure a 0.");
-        }
-        if (e.getTarifHt() < 0) {
-            throw new ValidationException("Le tarif HT ne peut pas etre negatif.");
+        String erreur = e.valider();
+        if (erreur != null) {
+            throw new ValidationException(erreur);
         }
         // one code acte = one examen
         for (ExamenMedical autre : dao.findAll()) {
@@ -62,8 +51,9 @@ public class ExamenMedicalService {
     }
 
     public void supprimer(String id) {
-        if (id == null || id.isBlank()) {
-            throw new ValidationException("ID examen obligatoire.");
+        String err = ExamenMedical.validerIdExamen(id);
+        if (err != null) {
+            throw new ValidationException(err);
         }
         if (!dao.existsById(id)) {
             throw new ValidationException("Examen introuvable : " + id);
@@ -77,8 +67,9 @@ public class ExamenMedicalService {
     }
 
     public ExamenMedical trouverParId(String id) {
-        if (id == null || id.isBlank()) {
-            throw new ValidationException("ID examen obligatoire.");
+        String err = ExamenMedical.validerIdExamen(id);
+        if (err != null) {
+            throw new ValidationException(err);
         }
         return dao.findById(id);
     }
