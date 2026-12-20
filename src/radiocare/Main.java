@@ -84,7 +84,7 @@ public class Main {
         SalleRadiologieService salleService = new SalleRadiologieService(salleDao, equipementDao, rdvDao);
         ExamenMedicalService examenService = new ExamenMedicalService(examenDao, rdvDao);
         RendezVousService rdvService = new RendezVousService(rdvDao, patientDao, medecinDao, manipDao,
-                salleDao, examenDao, compteRenduDao, factureDao);
+                salleDao, examenDao, compteRenduDao, factureDao, equipementDao);
         CompteRenduMedicalService compteRenduService = new CompteRenduMedicalService(compteRenduDao, rdvDao);
         FactureMedicaleService factureService = new FactureMedicaleService(factureDao, rdvDao, paiementDao);
         PaiementService paiementService = new PaiementService(paiementDao, factureDao);

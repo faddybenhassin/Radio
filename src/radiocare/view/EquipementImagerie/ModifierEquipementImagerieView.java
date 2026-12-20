@@ -9,6 +9,7 @@ import java.util.function.Function;
 
 import static radiocare.util.InputUtil.lireEnumOptionnel;
 import static radiocare.util.InputUtil.lireString;
+import static radiocare.util.InputUtil.lireStringOptionnel;
 import static radiocare.util.InputUtil.lireValeur;
 
 public class ModifierEquipementImagerieView {
@@ -25,7 +26,12 @@ public class ModifierEquipementImagerieView {
         e.setMarque(lireValeur("Marque", e.getMarque(), Function.identity(), EquipementImagerie::validerMarque));
         e.setHeuresCumules(lireValeur("Heures cumulees", e.getHeuresCumules(), InputUtil::parseDouble, EquipementImagerie::validerHeuresCumules));
         e.setHeuresRestantMaintenance(lireValeur("Heures restantes avant maintenance", e.getHeuresRestantMaintenance(), InputUtil::parseDouble, EquipementImagerie::validerHeuresRestantMaintenance));
+        e.setSeuilAlerteMaintenance(lireValeur("Seuil d'alerte maintenance (heures)", e.getSeuilAlerteMaintenance(), InputUtil::parseDouble, EquipementImagerie::validerSeuilAlerteMaintenance));
         e.setStatut(lireEnumOptionnel("Statut", e.getStatut(), StatutEquipement.class));
+        e.setReferenceJustificatifMaintenance(lireStringOptionnel(
+                "Reference justificatif maintenance", e.getReferenceJustificatifMaintenance()));
+        e.setFacturePieceRechange(lireStringOptionnel(
+                "Facture piece de rechange", e.getFacturePieceRechange()));
 
         return e;
     }

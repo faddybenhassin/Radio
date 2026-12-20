@@ -8,6 +8,7 @@ import radiocare.util.InputUtil;
 import java.util.function.Function;
 
 import static radiocare.util.InputUtil.lireEnum;
+import static radiocare.util.InputUtil.lireStringOptionnel;
 import static radiocare.util.InputUtil.lireValeur;
 
 public class AjouterEquipementImagerieView {
@@ -18,8 +19,13 @@ public class AjouterEquipementImagerieView {
         String marque = lireValeur("Marque", null, Function.identity(), EquipementImagerie::validerMarque);
         double heuresCumules = lireValeur("Heures cumulees", null, InputUtil::parseDouble, EquipementImagerie::validerHeuresCumules);
         double heuresRestantMaintenance = lireValeur("Heures restantes avant maintenance", null, InputUtil::parseDouble, EquipementImagerie::validerHeuresRestantMaintenance);
+        double seuilAlerteMaintenance = lireValeur("Seuil d'alerte maintenance (heures)", null, InputUtil::parseDouble, EquipementImagerie::validerSeuilAlerteMaintenance);
         StatutEquipement statut = lireEnum("Statut", StatutEquipement.class);
 
-        return new EquipementImagerie(id, type, marque, heuresCumules, heuresRestantMaintenance, statut);
+        String referenceJustificatif = lireStringOptionnel("Reference justificatif maintenance (facultatif)", null);
+        String facturePieceRechange = lireStringOptionnel("Facture piece de rechange (facultative)", null);
+
+        return new EquipementImagerie(id, type, marque, heuresCumules, heuresRestantMaintenance,
+                seuilAlerteMaintenance, statut, referenceJustificatif, facturePieceRechange);
     }
 }

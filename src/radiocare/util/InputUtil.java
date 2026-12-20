@@ -14,6 +14,13 @@ public final class InputUtil {
         return sc.nextLine().trim();
     }
 
+    // optional text: blank input keeps the current value (null when adding)
+    public static String lireStringOptionnel(String message, String actuel) {
+        String prompt = message + (actuel == null ? "" : " [" + actuel + "]") + " : ";
+        String saisie = lireString(prompt);
+        return saisie.isBlank() ? actuel : saisie;
+    }
+
     // one input for ajouter(actuel == null so it becomes required) and modify (when u pass blank it just skips)
     // i need to explain this one to yassin
     public static <T> T lireValeur(String message, T actuel,

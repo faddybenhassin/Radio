@@ -78,6 +78,4 @@ public class EquipementImagerieService {
     public List<EquipementImagerie> listerTous() {
         return dao.findAll();
     }
-
-    // TODO (F2): rapport d'utilisation + alerte quand les heures restantes avant maintenance sont faibles
 }

@@ -11,17 +11,25 @@ public class EquipementImagerie {
     private String marque;
     private double heuresCumules;
     private double heuresRestantMaintenance;
+    private double seuilAlerteMaintenance;
     private StatutEquipement statut;
+    private String referenceJustificatifMaintenance;
+    private String facturePieceRechange;
 
     public EquipementImagerie() {}
 
-    public EquipementImagerie(String idEquipement, TypeEquipement type, String marque, double heuresCumules, double heuresRestantMaintenance, StatutEquipement statut) {
+    public EquipementImagerie(String idEquipement, TypeEquipement type, String marque, double heuresCumules,
+                              double heuresRestantMaintenance, double seuilAlerteMaintenance, StatutEquipement statut,
+                              String referenceJustificatifMaintenance, String facturePieceRechange) {
         this.idEquipement = idEquipement;
         this.type = type;
         this.marque = marque;
         this.heuresCumules = heuresCumules;
         this.heuresRestantMaintenance = heuresRestantMaintenance;
+        this.seuilAlerteMaintenance = seuilAlerteMaintenance;
         this.statut = statut;
+        this.referenceJustificatifMaintenance = referenceJustificatifMaintenance;
+        this.facturePieceRechange = facturePieceRechange;
     }
 
     public EquipementImagerie(EquipementImagerie other) {
@@ -30,7 +38,10 @@ public class EquipementImagerie {
         this.marque = other.marque;
         this.heuresCumules = other.heuresCumules;
         this.heuresRestantMaintenance = other.heuresRestantMaintenance;
+        this.seuilAlerteMaintenance = other.seuilAlerteMaintenance;
         this.statut = other.statut;
+        this.referenceJustificatifMaintenance = other.referenceJustificatifMaintenance;
+        this.facturePieceRechange = other.facturePieceRechange;
     }
 
     public static String validerIdEquipement(String v) {
@@ -57,6 +68,12 @@ public class EquipementImagerie {
         return null;
     }
 
+    public static String validerSeuilAlerteMaintenance(Double v) {
+        if (v == null) return "Seuil d'alerte maintenance obligatoire.";
+        if (v <= 0) return "Le seuil d'alerte doit etre superieur a 0.";
+        return null;
+    }
+
     public static String validerStatut(StatutEquipement v) {
         return (v == null) ? "Statut obligatoire." : null;
     }
@@ -68,8 +85,14 @@ public class EquipementImagerie {
         if ((e = validerMarque(marque)) != null) return e;
         if ((e = validerHeuresCumules(heuresCumules)) != null) return e;
         if ((e = validerHeuresRestantMaintenance(heuresRestantMaintenance)) != null) return e;
+        if ((e = validerSeuilAlerteMaintenance(seuilAlerteMaintenance)) != null) return e;
         if ((e = validerStatut(statut)) != null) return e;
         return null;
+    }
+
+    public boolean estAlerteMaintenance() {
+        return statut != StatutEquipement.EN_MAINTENANCE
+                && heuresRestantMaintenance <= seuilAlerteMaintenance;
     }
 
     public boolean estIdentique(EquipementImagerie other) {
@@ -79,7 +102,10 @@ public class EquipementImagerie {
                 && Objects.equals(marque, other.marque)
                 && Double.compare(heuresCumules, other.heuresCumules) == 0
                 && Double.compare(heuresRestantMaintenance, other.heuresRestantMaintenance) == 0
-                && statut == other.statut;
+                && Double.compare(seuilAlerteMaintenance, other.seuilAlerteMaintenance) == 0
+                && statut == other.statut
+                && Objects.equals(referenceJustificatifMaintenance, other.referenceJustificatifMaintenance)
+                && Objects.equals(facturePieceRechange, other.facturePieceRechange);
     }
 
     public String getIdEquipement() {
@@ -122,12 +148,36 @@ public class EquipementImagerie {
         this.heuresRestantMaintenance = heuresRestantMaintenance;
     }
 
+    public double getSeuilAlerteMaintenance() {
+        return seuilAlerteMaintenance;
+    }
+
+    public void setSeuilAlerteMaintenance(double seuilAlerteMaintenance) {
+        this.seuilAlerteMaintenance = seuilAlerteMaintenance;
+    }
+
     public StatutEquipement getStatut() {
         return statut;
     }
 
     public void setStatut(StatutEquipement statut) {
         this.statut = statut;
+    }
+
+    public String getReferenceJustificatifMaintenance() {
+        return referenceJustificatifMaintenance;
+    }
+
+    public void setReferenceJustificatifMaintenance(String referenceJustificatifMaintenance) {
+        this.referenceJustificatifMaintenance = referenceJustificatifMaintenance;
+    }
+
+    public String getFacturePieceRechange() {
+        return facturePieceRechange;
+    }
+
+    public void setFacturePieceRechange(String facturePieceRechange) {
+        this.facturePieceRechange = facturePieceRechange;
     }
 
     @Override
@@ -146,6 +196,9 @@ public class EquipementImagerie {
         return idEquipement + " / " + type + " / " + marque
                 + " / cumul: " + heuresCumules + " h"
                 + " / avant maintenance: " + heuresRestantMaintenance + " h"
-                + " / " + statut;
+                + " / seuil alerte: " + seuilAlerteMaintenance + " h"
+                + " / " + statut
+                + " / justificatif: " + (referenceJustificatifMaintenance == null ? "-" : referenceJustificatifMaintenance)
+                + " / facture pieces: " + (facturePieceRechange == null ? "-" : facturePieceRechange);
     }
 }

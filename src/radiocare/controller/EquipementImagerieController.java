@@ -13,7 +13,7 @@ public class EquipementImagerieController implements Controllable {
 
     private static final String TITRE = "==== EQUIPEMENT IMAGERIE ====";
     private static final List<String> MENU = List.of(
-            "Ajouter", "Modifier", "Supprimer", "Rechercher", "Lister");
+            "Ajouter", "Modifier", "Supprimer", "Rechercher", "Lister", "Rapport maintenance");
 
     private final EquipementImagerieService service;
     private final MenuView view;
@@ -118,6 +118,19 @@ public class EquipementImagerieController implements Controllable {
                             view.afficherMessageEchec("aucun equipement a afficher");
                         } else {
                             listerEquipementsView.afficherEquipements(equipements);
+                        }
+                    } catch (ValidationException | PersistenceException ex) {
+                        view.afficherMessageEchec(ex.getMessage());
+                    }
+                    break;
+                case 6:
+                    view.afficherTitre(MENU.get(choix - 1));
+                    try {
+                        List<EquipementImagerie> equipements = listerTous();
+                        if (equipements.isEmpty()) {
+                            view.afficherMessageInfo("aucun equipement a afficher");
+                        } else {
+                            listerEquipementsView.afficherRapportMaintenance(equipements);
                         }
                     } catch (ValidationException | PersistenceException ex) {
                         view.afficherMessageEchec(ex.getMessage());

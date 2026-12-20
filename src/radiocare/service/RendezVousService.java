@@ -1,18 +1,9 @@
 package radiocare.service;
 
-import radiocare.dao.CompteRenduMedicalDAO;
-import radiocare.dao.ExamenMedicalDAO;
-import radiocare.dao.FactureMedicaleDAO;
-import radiocare.dao.ManipulateurRadioDAO;
-import radiocare.dao.MedecinRadiologueDAO;
-import radiocare.dao.PatientDAO;
-import radiocare.dao.RendezVousDAO;
-import radiocare.dao.SalleRadiologieDAO;
+import radiocare.dao.*;
 import radiocare.exception.ValidationException;
-import radiocare.model.CompteRenduMedical;
-import radiocare.model.ExamenMedical;
-import radiocare.model.FactureMedicale;
-import radiocare.model.RendezVous;
+import radiocare.model.*;
+import radiocare.model.enums.StatutEquipement;
 import radiocare.model.enums.StatutRendezVous;
 
 import java.util.List;
@@ -27,10 +18,11 @@ public class RendezVousService {
     private final ExamenMedicalDAO examenDao;
     private final CompteRenduMedicalDAO compteRenduDao;
     private final FactureMedicaleDAO factureDao;
+    private final EquipementImagerieDAO equipementDao;
 
     public RendezVousService(RendezVousDAO dao, PatientDAO patientDao, MedecinRadiologueDAO medecinDao,
                              ManipulateurRadioDAO manipDao, SalleRadiologieDAO salleDao, ExamenMedicalDAO examenDao,
-                             CompteRenduMedicalDAO compteRenduDao, FactureMedicaleDAO factureDao) {
+                             CompteRenduMedicalDAO compteRenduDao, FactureMedicaleDAO factureDao, EquipementImagerieDAO equipementDao) {
         this.dao = dao;
         this.patientDao = patientDao;
         this.medecinDao = medecinDao;
@@ -39,6 +31,7 @@ public class RendezVousService {
         this.examenDao = examenDao;
         this.compteRenduDao = compteRenduDao;
         this.factureDao = factureDao;
+        this.equipementDao = equipementDao;
     }
 
     private void valider(RendezVous r) {
@@ -88,8 +81,30 @@ public class RendezVousService {
         if (!dao.existsById(r.getIdRdv())) {
             throw new ValidationException("Rendez-vous introuvable : " + r.getIdRdv());
         }
-        // TODO (F4): appeler le moteur de conflits ici aussi (en ignorant le RDV lui-meme)
-        // TODO (F2/F5): quand le statut passe a REALISE -> decompter les heures equipement, creer la facture
+
+        // if rdv goes from not REALISE to REALISE we change the equipments data
+        StatutRendezVous oldStatus = dao.findById(r.getIdRdv()).getStatut();
+        StatutRendezVous newStatus = r.getStatut();
+        boolean passeARealise =
+                oldStatus != StatutRendezVous.REALISE
+                        && newStatus == StatutRendezVous.REALISE;
+
+        if(passeARealise){
+            SalleRadiologie salle = salleDao.findById(r.getIdSalle());
+            if(salle != null && salle.getEquipementAttribueId() != null){
+                EquipementImagerie equipement =  equipementDao.findById(salle.getEquipementAttribueId());
+                if(equipement != null){
+                    double heures = r.getDureeMinutes() / 60.0;
+                    equipement.setHeuresCumules(equipement.getHeuresCumules() + heures);
+                    equipement.setHeuresRestantMaintenance(Math.max(0, equipement.getHeuresRestantMaintenance() - heures));
+
+                    if(equipement.getHeuresRestantMaintenance() == 0){
+                        equipement.setStatut(StatutEquipement.EN_MAINTENANCE);
+                    }
+                    equipementDao.update(equipement);
+                }
+            }
+        }
         dao.update(r);
     }
 
