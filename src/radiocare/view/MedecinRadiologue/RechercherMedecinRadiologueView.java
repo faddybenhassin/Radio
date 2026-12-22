@@ -8,6 +8,7 @@ public class RechercherMedecinRadiologueView {
     public String lireId() {
         return lireString("ID du medecin a rechercher : ");
     }
+    public String lireId(String msg) {return lireString(msg);}
 
     public void afficherMedecin(MedecinRadiologue m) {
         System.out.println("ID: " + m.getIdMedecin());

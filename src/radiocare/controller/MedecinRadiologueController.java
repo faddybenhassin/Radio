@@ -5,6 +5,7 @@ import radiocare.exception.ValidationException;
 import radiocare.model.Creneau;
 import radiocare.model.MedecinRadiologue;
 import radiocare.service.MedecinRadiologueService;
+import radiocare.util.InputUtil;
 import radiocare.view.MedecinRadiologue.*;
 import radiocare.view.MenuView;
 
@@ -14,7 +15,7 @@ public class MedecinRadiologueController implements Controllable {
 
     private static final String TITRE = "==== MEDECIN RADIOLOGUE ====";
     private static final List<String> MENU = List.of(
-            "Ajouter", "Modifier", "Supprimer", "Rechercher", "Lister", "Gerer disponibilites");
+            "Ajouter", "Modifier", "Supprimer", "Rechercher", "Lister", "Gerer disponibilites","Calcul d'horaire");
 
     private final MedecinRadiologueService service;
     private final MenuView view;
@@ -131,6 +132,24 @@ public class MedecinRadiologueController implements Controllable {
                     view.afficherTitre(MENU.get(choix - 1));
                     gererPlanning();
                     break;
+                case 7:
+                    view.afficherTitre(MENU.get(choix-1));
+                    try{
+
+                        String id = rechercherMedecinView.lireId("Donner l'ID de medecin: ");
+                        MedecinRadiologue trouve = trouverParId(id);
+                        if (trouve == null) {
+                            view.afficherMessageEchec("medecin introuvable d'id " + id);
+                            break;
+                        }
+                        int year = InputUtil.lireInt("L'annee: ");
+                        int month = InputUtil.lireInt("le mois: ");
+                        view.afficherMessageInfo("Honoraire du mois: "+month+" et an: "+year
+                                +" est :"+calculerHonoraire(id,year,month));
+
+                    }catch(ValidationException | PersistenceException e) { //exception send when the year or month are invalid
+                        view.afficherMessageEchec(e.getMessage());
+                    }
                 default:
                     view.afficherMessageEchec("Choix invalid");
                     break;
@@ -197,9 +216,10 @@ public class MedecinRadiologueController implements Controllable {
         }
     }
 
-    public void ajouter(MedecinRadiologue m)              { service.ajouter(m); }
-    public void modifier(MedecinRadiologue m)             { service.modifier(m); }
-    public void supprimer(String id)                      { service.supprimer(id); }
-    public MedecinRadiologue trouverParId(String id)      { return service.trouverParId(id); }
-    public List<MedecinRadiologue> listerTous()           { return service.listerTous(); }
+    public void ajouter(MedecinRadiologue m)                        { service.ajouter(m); }
+    public void modifier(MedecinRadiologue m)                       { service.modifier(m); }
+    public void supprimer(String id)                                { service.supprimer(id); }
+    public MedecinRadiologue trouverParId(String id)                { return service.trouverParId(id); }
+    public List<MedecinRadiologue> listerTous()                     { return service.listerTous(); }
+    public double calculerHonoraire(String id, int year, int month) { return service.calculerHonoraire(id,year,month);} //TODO
 }
