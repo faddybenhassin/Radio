@@ -21,6 +21,7 @@ public class PaiementService {
         if (p == null) {
             throw new ValidationException("Paiement obligatoire.");
         }
+        p.setReferenceTextuellePreuve(Paiement.normaliserReferenceTextuellePreuve(p.getReferenceTextuellePreuve()));
         String erreur = p.valider();
         if (erreur != null) {
             throw new ValidationException(erreur);

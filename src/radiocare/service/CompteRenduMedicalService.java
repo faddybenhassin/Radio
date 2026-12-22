@@ -21,6 +21,8 @@ public class CompteRenduMedicalService {
         if (c == null) {
             throw new ValidationException("Compte rendu obligatoire.");
         }
+        c.setRefOrdonnanceTextuelle(CompteRenduMedical.normaliserRefOrdonnanceTextuelle(c.getRefOrdonnanceTextuelle()));
+        c.setTranscriptionDiagnosticTextuel(CompteRenduMedical.normaliserTranscriptionDiagnosticTextuel(c.getTranscriptionDiagnosticTextuel()));
         String erreur = c.valider();
         if (erreur != null) {
             throw new ValidationException(erreur);

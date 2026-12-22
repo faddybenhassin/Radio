@@ -59,8 +59,18 @@ public class Paiement {
         return (v == null) ? "Mode de paiement obligatoire." : null;
     }
 
+    public static String normaliserReferenceTextuellePreuve(String v) {
+        if (v == null) return null;
+        return v.trim().toUpperCase();
+    }
+
     public static String validerReferenceTextuellePreuve(String v) {
-        return (v == null || v.isBlank()) ? "Reference de la preuve de paiement obligatoire." : null;
+        String n = normaliserReferenceTextuellePreuve(v);
+        if (n == null || n.isBlank()) return "Reference de la preuve de paiement obligatoire.";
+        if (!n.matches("[A-Z0-9][A-Z0-9/_-]{0,49}")) {
+            return "Reference preuve invalide (code alphanumerique, ex: REC-2026-001).";
+        }
+        return null;
     }
 
     public String valider() {
@@ -70,7 +80,7 @@ public class Paiement {
         if ((e = validerDatePaiement(datePaiement)) != null) return e;
         if ((e = validerMontantRecu(montantRecu)) != null) return e;
         if ((e = validerModePaiement(modePaiement)) != null) return e;
-        if ((e = validerReferenceTextuellePreuve(referenceTextuellePreuve)) != null) return e;
+        if ((e = validerReferenceTextuellePreuve(normaliserReferenceTextuellePreuve(referenceTextuellePreuve))) != null) return e;
         return null;
     }
 

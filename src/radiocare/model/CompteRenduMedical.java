@@ -48,12 +48,28 @@ public class CompteRenduMedical {
         return (v == null) ? "Date obligatoire." : null;
     }
 
+    public static String normaliserRefOrdonnanceTextuelle(String v) {
+        if (v == null) return null;
+        return v.trim().toUpperCase();
+    }
+
     public static String validerRefOrdonnanceTextuelle(String v) {
-        return (v == null || v.isBlank()) ? "Reference de l'ordonnance obligatoire." : null;
+        String n = normaliserRefOrdonnanceTextuelle(v);
+        if (n == null || n.isBlank()) return "Reference de l'ordonnance obligatoire.";
+        if (!n.matches("[A-Z0-9][A-Z0-9/_-]{0,49}")) {
+            return "Reference ordonnance invalide (code alphanumerique, ex: ORD-2026-001).";
+        }
+        return null;
+    }
+
+    public static String normaliserTranscriptionDiagnosticTextuel(String v) {
+        if (v == null) return null;
+        return v.trim();
     }
 
     public static String validerTranscriptionDiagnosticTextuel(String v) {
-        return (v == null || v.isBlank()) ? "Transcription du diagnostic obligatoire." : null;
+        String n = normaliserTranscriptionDiagnosticTextuel(v);
+        return (n == null || n.isBlank()) ? "Transcription du diagnostic obligatoire." : null;
     }
 
     public static String validerCodeResultat(CodeResultat v) {
@@ -76,8 +92,8 @@ public class CompteRenduMedical {
                 && Objects.equals(idCompteRendu, other.idCompteRendu)
                 && Objects.equals(idRdv, other.idRdv)
                 && Objects.equals(date, other.date)
-                && Objects.equals(refOrdonnanceTextuelle, other.refOrdonnanceTextuelle)
-                && Objects.equals(transcriptionDiagnosticTextuel, other.transcriptionDiagnosticTextuel)
+                && Objects.equals(normaliserRefOrdonnanceTextuelle(refOrdonnanceTextuelle), normaliserRefOrdonnanceTextuelle(other.refOrdonnanceTextuelle))
+                && Objects.equals(normaliserTranscriptionDiagnosticTextuel(transcriptionDiagnosticTextuel), normaliserTranscriptionDiagnosticTextuel(other.transcriptionDiagnosticTextuel))
                 && codeResultat == other.codeResultat;
     }
 
