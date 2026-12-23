@@ -47,6 +47,7 @@ import radiocare.view.Patient.ListerPatientsView;
 import radiocare.view.Patient.ModifierPatientView;
 import radiocare.view.Patient.RechercherPatientView;
 import radiocare.view.Patient.SupprimerPatientView;
+import radiocare.view.RendezVous.PlanningHebdomadaireView;
 import radiocare.view.RendezVous.AjouterRendezVousView;
 import radiocare.view.RendezVous.ListerRendezVousView;
 import radiocare.view.RendezVous.ModifierRendezVousView;
@@ -75,10 +76,11 @@ public class Main {
         CompteRenduMedicalDAO compteRenduDao = new CompteRenduMedicalDAO();
         FactureMedicaleDAO factureDao = new FactureMedicaleDAO();
         PaiementDAO paiementDao = new PaiementDAO();
-        MoteurConflitsService moteurConflitsService = new MoteurConflitsService();
 
         // services
         PatientService patientService = new PatientService(patientDao, rdvDao, examenDao, factureDao, paiementDao);
+        MoteurConflitsService moteurConflitsService = new MoteurConflitsService(rdvDao, patientDao, medecinDao,
+                manipDao, salleDao, examenDao, compteRenduDao, factureDao, equipementDao, patientService);
         MedecinRadiologueService medecinService = new MedecinRadiologueService(medecinDao, rdvDao);
         ManipulateurRadioService manipService = new ManipulateurRadioService(manipDao, rdvDao);
         EquipementImagerieService equipementService = new EquipementImagerieService(equipementDao, salleDao);
@@ -143,6 +145,7 @@ public class Main {
         SupprimerRendezVousView supprimerRendezVousView = new SupprimerRendezVousView();
         RechercherRendezVousView rechercherRendezVousView = new RechercherRendezVousView();
         ListerRendezVousView listerRendezVousView = new ListerRendezVousView();
+        PlanningHebdomadaireView planningHebdomadaireView = new PlanningHebdomadaireView();
 
         // compte rendu medical views
         AjouterCompteRenduMedicalView ajouterCompteRenduView = new AjouterCompteRenduMedicalView();
@@ -186,7 +189,7 @@ public class Main {
                 rechercherExamenView, listerExamensView);
         RendezVousController rdvController = new RendezVousController(rdvService, menuView,
                 ajouterRendezVousView, modifierRendezVousView, supprimerRendezVousView,
-                rechercherRendezVousView, listerRendezVousView);
+                rechercherRendezVousView, listerRendezVousView, planningHebdomadaireView);
         CompteRenduMedicalController compteRenduController = new CompteRenduMedicalController(compteRenduService, menuView,
                 ajouterCompteRenduView, modifierCompteRenduView, supprimerCompteRenduView,
                 rechercherCompteRenduView, listerComptesRendusView);

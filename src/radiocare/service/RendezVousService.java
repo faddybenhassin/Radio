@@ -6,10 +6,16 @@ import radiocare.model.*;
 import radiocare.model.enums.StatutEquipement;
 import radiocare.model.enums.StatutRendezVous;
 
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Comparator;
 
 public class RendezVousService {
 
+    private static final DateTimeFormatter FORMAT_HEURE = DateTimeFormatter.ofPattern("HH:mm");
     private final RendezVousDAO dao;
     private final PatientDAO patientDao;
     private final MedecinRadiologueDAO medecinDao;
@@ -83,7 +89,7 @@ public class RendezVousService {
         if (!dao.existsById(r.getIdRdv())) {
             throw new ValidationException("Rendez-vous introuvable : " + r.getIdRdv());
         }
-
+        moteurConflitsService.verifierConflits(r);
         // if rdv goes from not REALISE to REALISE we change the equipments data
         StatutRendezVous oldStatus = dao.findById(r.getIdRdv()).getStatut();
         StatutRendezVous newStatus = r.getStatut();
@@ -107,7 +113,6 @@ public class RendezVousService {
                 }
             }
         }
-        moteurConflitsService.verifierConflits(r);
         dao.update(r);
     }
 
@@ -142,5 +147,52 @@ public class RendezVousService {
 
     public List<RendezVous> listerTous() {
         return dao.findAll();
+    }
+
+    public List<LignePlanning> listerPlanningHebdomadaire(LocalDate dateReference) {
+        LocalDate reference = (dateReference == null) ? LocalDate.now() : dateReference;
+        LocalDate debutSemaine = reference.minusDays(reference.getDayOfWeek().getValue() - 1);
+        LocalDate finSemaine = debutSemaine.plusDays(6);
+
+        List<RendezVous> rdvsSemaine = dao.findAll().stream()
+                .filter(rdv -> rdv.getDate() != null
+                        && !rdv.getDate().isBefore(debutSemaine)
+                        && !rdv.getDate().isAfter(finSemaine)
+                        && rdv.getStatut() != StatutRendezVous.ANNULE)
+                .sorted(Comparator.comparing(RendezVous::getDate)
+                        .thenComparing(RendezVous::getHeureDebut))
+                .toList();
+
+        List<LignePlanning> lignesPlanning = new ArrayList<>();
+        for (RendezVous rdv : rdvsSemaine) {
+            LocalTime debut = rdv.getHeureDebut();
+            LocalTime fin = debut.plusMinutes(rdv.getDureeMinutes());
+            String creneau = debut.format(FORMAT_HEURE) + "-" + fin.format(FORMAT_HEURE);
+
+            Patient patient = patientDao.findById(rdv.getIdPatient());
+            String nomPatient = patient.getPrenom() + " " + patient.getNom();
+
+            ExamenMedical examen = examenDao.findById(rdv.getIdExam());
+            String libelleExamen = examen.getLibelle().getLabel();
+
+            SalleRadiologie salle = salleDao.findById(rdv.getIdSalle());
+            String nomSalle = salle.getNom();
+
+            EquipementImagerie equipement = salle.getEquipementAttribueId() != null
+                    ? equipementDao.findById(salle.getEquipementAttribueId()) : null;
+            String libelleEquipement = (equipement != null)
+                    ? equipement.getType() + " " + equipement.getMarque() : "aucun";
+
+            MedecinRadiologue medecin = medecinDao.findById(rdv.getIdMedecin());
+            String nomMedecin = medecin.getPrenom() + " " + medecin.getNom();
+
+            ManipulateurRadio manip = manipDao.findById(rdv.getIdManip());
+            String nomManipulateur = manip.getPrenom() + " " + manip.getNom();
+
+            lignesPlanning.add(new LignePlanning(
+                    creneau, nomPatient, libelleExamen, nomSalle,
+                    libelleEquipement, nomMedecin, nomManipulateur));
+        }
+        return lignesPlanning;
     }
 }

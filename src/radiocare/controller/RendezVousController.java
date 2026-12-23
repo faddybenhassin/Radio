@@ -2,18 +2,20 @@ package radiocare.controller;
 
 import radiocare.exception.PersistenceException;
 import radiocare.exception.ValidationException;
+import radiocare.model.LignePlanning;
 import radiocare.model.RendezVous;
 import radiocare.service.RendezVousService;
 import radiocare.view.MenuView;
 import radiocare.view.RendezVous.*;
 
+import java.time.LocalDate;
 import java.util.List;
 
 public class RendezVousController implements Controllable {
 
     private static final String TITRE = "==== RENDEZ-VOUS ====";
     private static final List<String> MENU = List.of(
-            "Ajouter", "Modifier", "Supprimer", "Rechercher", "Lister");
+            "Ajouter", "Modifier", "Supprimer", "Rechercher", "Lister", "Planning hebdomadaire");
 
     private final RendezVousService service;
     private final MenuView view;
@@ -22,13 +24,15 @@ public class RendezVousController implements Controllable {
     private final SupprimerRendezVousView supprimerRendezVousView;
     private final RechercherRendezVousView rechercherRendezVousView;
     private final ListerRendezVousView listerRendezVousView;
+    private final PlanningHebdomadaireView planningHebdomadaireView;
 
     public RendezVousController(RendezVousService service, MenuView view,
                                 AjouterRendezVousView ajouterRendezVousView,
                                 ModifierRendezVousView modifierRendezVousView,
                                 SupprimerRendezVousView supprimerRendezVousView,
                                 RechercherRendezVousView rechercherRendezVousView,
-                                ListerRendezVousView listerRendezVousView) {
+                                ListerRendezVousView listerRendezVousView,
+                                PlanningHebdomadaireView planningHebdomadaireView) {
         this.service = service;
         this.view = view;
         this.ajouterRendezVousView = ajouterRendezVousView;
@@ -36,6 +40,7 @@ public class RendezVousController implements Controllable {
         this.supprimerRendezVousView = supprimerRendezVousView;
         this.rechercherRendezVousView = rechercherRendezVousView;
         this.listerRendezVousView = listerRendezVousView;
+        this.planningHebdomadaireView = planningHebdomadaireView;
     }
 
     @Override
@@ -123,6 +128,16 @@ public class RendezVousController implements Controllable {
                         view.afficherMessageEchec(e.getMessage());
                     }
                     break;
+                case 6:
+                    view.afficherTitre(MENU.get(choix - 1));
+                    try {
+                        LocalDate dateReference = planningHebdomadaireView.lireDateReference();
+                        List<LignePlanning> lignes = listerPlanningHebdomadaire(dateReference);
+                        planningHebdomadaireView.afficherPlanning(dateReference, lignes);
+                    } catch (ValidationException | PersistenceException e) {
+                        view.afficherMessageEchec(e.getMessage());
+                    }
+                    break;
                 default:
                     view.afficherMessageEchec("Choix invalid");
                     break;
@@ -135,4 +150,7 @@ public class RendezVousController implements Controllable {
     public void supprimer(String id)                      { service.supprimer(id); }
     public RendezVous trouverParId(String id)             { return service.trouverParId(id); }
     public List<RendezVous> listerTous()                  { return service.listerTous(); }
+    public List<LignePlanning> listerPlanningHebdomadaire(LocalDate dateReference) {
+        return service.listerPlanningHebdomadaire(dateReference);
+    }
 }

@@ -24,12 +24,12 @@ public class MoteurConflitsService {
     private final CompteRenduMedicalDAO compteRenduDao;
     private final FactureMedicaleDAO factureDao;
     private final EquipementImagerieDAO equipementDao;
-    private final MoteurConflitsService moteurConflitsService;
     private final PatientService patientService;
 
     public MoteurConflitsService(RendezVousDAO rdvDao, PatientDAO patientDao, MedecinRadiologueDAO medecinDao,
                              ManipulateurRadioDAO manipDao, SalleRadiologieDAO salleDao, ExamenMedicalDAO examenDao,
-                             CompteRenduMedicalDAO compteRenduDao, FactureMedicaleDAO factureDao, EquipementImagerieDAO equipementDao, MoteurConflitsService moteurConflitsService, PatientService patientService) {
+                             CompteRenduMedicalDAO compteRenduDao, FactureMedicaleDAO factureDao, EquipementImagerieDAO equipementDao,
+                             PatientService patientService) {
         this.rdvDao = rdvDao;
         this.patientDao = patientDao;
         this.medecinDao = medecinDao;
@@ -39,7 +39,6 @@ public class MoteurConflitsService {
         this.compteRenduDao = compteRenduDao;
         this.factureDao = factureDao;
         this.equipementDao = equipementDao;
-        this.moteurConflitsService = moteurConflitsService;
         this.patientService = patientService;
     }
     private void conflit(TypeConflit type, String message) {
