@@ -19,10 +19,11 @@ public class RendezVousService {
     private final CompteRenduMedicalDAO compteRenduDao;
     private final FactureMedicaleDAO factureDao;
     private final EquipementImagerieDAO equipementDao;
+    private final MoteurConflitsService moteurConflitsService;
 
     public RendezVousService(RendezVousDAO dao, PatientDAO patientDao, MedecinRadiologueDAO medecinDao,
                              ManipulateurRadioDAO manipDao, SalleRadiologieDAO salleDao, ExamenMedicalDAO examenDao,
-                             CompteRenduMedicalDAO compteRenduDao, FactureMedicaleDAO factureDao, EquipementImagerieDAO equipementDao) {
+                             CompteRenduMedicalDAO compteRenduDao, FactureMedicaleDAO factureDao, EquipementImagerieDAO equipementDao, MoteurConflitsService moteurConflitsService) {
         this.dao = dao;
         this.patientDao = patientDao;
         this.medecinDao = medecinDao;
@@ -32,6 +33,7 @@ public class RendezVousService {
         this.compteRenduDao = compteRenduDao;
         this.factureDao = factureDao;
         this.equipementDao = equipementDao;
+        this.moteurConflitsService = moteurConflitsService;
     }
 
     private void valider(RendezVous r) {
@@ -72,7 +74,7 @@ public class RendezVousService {
         if (dao.existsById(r.getIdRdv())) {
             throw new ValidationException("Rendez-vous deja existant : " + r.getIdRdv());
         }
-        // TODO (F4): appeler le moteur de conflits ici (conflits 1 a 5) avant d'enregistrer
+        moteurConflitsService.verifierConflits(r);
         dao.save(r);
     }
 
@@ -105,6 +107,7 @@ public class RendezVousService {
                 }
             }
         }
+        moteurConflitsService.verifierConflits(r);
         dao.update(r);
     }
 

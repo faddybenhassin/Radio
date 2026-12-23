@@ -75,6 +75,7 @@ public class Main {
         CompteRenduMedicalDAO compteRenduDao = new CompteRenduMedicalDAO();
         FactureMedicaleDAO factureDao = new FactureMedicaleDAO();
         PaiementDAO paiementDao = new PaiementDAO();
+        MoteurConflitsService moteurConflitsService = new MoteurConflitsService();
 
         // services
         PatientService patientService = new PatientService(patientDao, rdvDao, examenDao, factureDao, paiementDao);
@@ -84,7 +85,7 @@ public class Main {
         SalleRadiologieService salleService = new SalleRadiologieService(salleDao, equipementDao, rdvDao);
         ExamenMedicalService examenService = new ExamenMedicalService(examenDao, rdvDao);
         RendezVousService rdvService = new RendezVousService(rdvDao, patientDao, medecinDao, manipDao,
-                salleDao, examenDao, compteRenduDao, factureDao, equipementDao);
+                salleDao, examenDao, compteRenduDao, factureDao, equipementDao, moteurConflitsService);
         CompteRenduMedicalService compteRenduService = new CompteRenduMedicalService(compteRenduDao, rdvDao);
         FactureMedicaleService factureService = new FactureMedicaleService(factureDao, rdvDao, paiementDao);
         PaiementService paiementService = new PaiementService(paiementDao, factureDao);
