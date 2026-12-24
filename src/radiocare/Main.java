@@ -79,8 +79,8 @@ public class Main {
 
         // services
         PatientService patientService = new PatientService(patientDao, rdvDao, examenDao, factureDao, paiementDao);
-        MoteurConflitsService moteurConflitsService = new MoteurConflitsService(rdvDao, patientDao, medecinDao,
-                manipDao, salleDao, examenDao, compteRenduDao, factureDao, equipementDao, patientService);
+        MoteurConflitsService moteurConflitsService = new MoteurConflitsService(
+                rdvDao, manipDao, salleDao, equipementDao, patientService);
         MedecinRadiologueService medecinService = new MedecinRadiologueService(medecinDao, rdvDao);
         ManipulateurRadioService manipService = new ManipulateurRadioService(manipDao, rdvDao);
         EquipementImagerieService equipementService = new EquipementImagerieService(equipementDao, salleDao);

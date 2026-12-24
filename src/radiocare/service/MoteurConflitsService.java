@@ -16,28 +16,17 @@ public class MoteurConflitsService {
 
     private static final double SEUIL_SOLDE_DEBITEUR = 1000.0;
     private final RendezVousDAO rdvDao;
-    private final PatientDAO patientDao;
-    private final MedecinRadiologueDAO medecinDao;
     private final ManipulateurRadioDAO manipDao;
     private final SalleRadiologieDAO salleDao;
-    private final ExamenMedicalDAO examenDao;
-    private final CompteRenduMedicalDAO compteRenduDao;
-    private final FactureMedicaleDAO factureDao;
     private final EquipementImagerieDAO equipementDao;
     private final PatientService patientService;
 
-    public MoteurConflitsService(RendezVousDAO rdvDao, PatientDAO patientDao, MedecinRadiologueDAO medecinDao,
-                             ManipulateurRadioDAO manipDao, SalleRadiologieDAO salleDao, ExamenMedicalDAO examenDao,
-                             CompteRenduMedicalDAO compteRenduDao, FactureMedicaleDAO factureDao, EquipementImagerieDAO equipementDao,
-                             PatientService patientService) {
+    public MoteurConflitsService(RendezVousDAO rdvDao, ManipulateurRadioDAO manipDao,
+                                 SalleRadiologieDAO salleDao, EquipementImagerieDAO equipementDao,
+                                 PatientService patientService) {
         this.rdvDao = rdvDao;
-        this.patientDao = patientDao;
-        this.medecinDao = medecinDao;
         this.manipDao = manipDao;
         this.salleDao = salleDao;
-        this.examenDao = examenDao;
-        this.compteRenduDao = compteRenduDao;
-        this.factureDao = factureDao;
         this.equipementDao = equipementDao;
         this.patientService = patientService;
     }
