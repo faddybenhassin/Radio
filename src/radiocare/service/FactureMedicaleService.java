@@ -1,11 +1,9 @@
 package radiocare.service;
 
 import radiocare.dao.FactureMedicaleDAO;
-import radiocare.dao.PaiementDAO;
 import radiocare.dao.RendezVousDAO;
 import radiocare.exception.ValidationException;
 import radiocare.model.FactureMedicale;
-import radiocare.model.Paiement;
 import radiocare.model.RendezVous;
 import radiocare.model.enums.StatutPaiement;
 
@@ -15,19 +13,14 @@ public class FactureMedicaleService {
 
     private final FactureMedicaleDAO dao;
     private final RendezVousDAO rdvDao;
-    private final PaiementDAO paiementDao;
+    private final SuiviComptableService suivi;
 
-    public FactureMedicaleService(FactureMedicaleDAO dao, RendezVousDAO rdvDao, PaiementDAO paiementDao) {
+    public FactureMedicaleService(FactureMedicaleDAO dao, RendezVousDAO rdvDao, SuiviComptableService suivi) {
         this.dao = dao;
         this.rdvDao = rdvDao;
-        this.paiementDao = paiementDao;
+        this.suivi = suivi;
     }
 
-    private static double arrondir(double montant) {
-        return Math.round(montant * 100) / 100.0;
-    }
-
-    // validates the input, then computes TTC (HT * 1.19) and the patient's share
     private void validerEtCalculer(FactureMedicale f) {
         if (f == null) {
             throw new ValidationException("Facture obligatoire.");
@@ -37,7 +30,7 @@ public class FactureMedicaleService {
         if (rdv == null) {
             throw new ValidationException("Rendez-vous introuvable : " + f.getIdRdv());
         }
-        // the invoice's patient is the RDV's patient
+
         if (f.getIdPatient() == null || f.getIdPatient().isBlank()) {
             f.setIdPatient(rdv.getIdPatient());
         } else if (!f.getIdPatient().equals(rdv.getIdPatient())) {
@@ -45,9 +38,9 @@ public class FactureMedicaleService {
                     + rdv.getIdPatient() + ").");
         }
 
-        double ttc = arrondir(f.getMontantHt() * (1 + f.getTauxTva()));
+        double ttc = SuiviComptableService.arrondir(f.getMontantHt() * (1 + f.getTauxTva()));
         f.setMontantTtc(ttc);
-        f.setPartPatient(arrondir(ttc - f.getPartAssurance()));
+        f.setPartPatient(SuiviComptableService.arrondir(ttc - f.getPartAssurance()));
 
         String erreur = f.valider();
         if (erreur != null) {
@@ -75,14 +68,24 @@ public class FactureMedicaleService {
             throw new ValidationException("Facture deja existante : " + f.getNumFacture());
         }
         dao.save(f);
+        suivi.synchroniserSoldePatient(f.getIdPatient()); // nouvelle dette
     }
 
     public void modifier(FactureMedicale f) {
         validerEtCalculer(f);
-        if (!dao.existsById(f.getNumFacture())) {
+        FactureMedicale existante = dao.findById(f.getNumFacture());
+        if (existante == null) {
             throw new ValidationException("Facture introuvable : " + f.getNumFacture());
         }
+        double paye = suivi.montantPaye(f.getNumFacture());
+        if (paye > f.getPartPatient() + SuiviComptableService.EPSILON) {
+            throw new ValidationException("Modification impossible : paiements ("
+                    + String.format("%.2f DT", paye) + ") superieurs a la part patient ("
+                    + String.format("%.2f DT", f.getPartPatient()) + ").");
+        }
+
         dao.update(f);
+        suivi.synchroniser(f.getNumFacture(), f.getIdPatient());
     }
 
     public void supprimer(String numFacture) {
@@ -90,15 +93,15 @@ public class FactureMedicaleService {
         if (err != null) {
             throw new ValidationException(err);
         }
-        if (!dao.existsById(numFacture)) {
+        FactureMedicale existante = dao.findById(numFacture);
+        if (existante == null) {
             throw new ValidationException("Facture introuvable : " + numFacture);
         }
-        for (Paiement p : paiementDao.findAll()) {
-            if (numFacture.equals(p.getNumFacture())) {
-                throw new ValidationException("Suppression impossible : facture liee au paiement " + p.getIdPaiement());
-            }
+        if (suivi.aDesPaiements(numFacture)) {
+            throw new ValidationException("Suppression impossible : facture liee a un paiement.");
         }
         dao.delete(numFacture);
+        suivi.synchroniserSoldePatient(existante.getIdPatient());
     }
 
     public FactureMedicale trouverParId(String numFacture) {

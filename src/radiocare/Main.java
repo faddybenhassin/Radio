@@ -78,7 +78,9 @@ public class Main {
         PaiementDAO paiementDao = new PaiementDAO();
 
         // services
-        PatientService patientService = new PatientService(patientDao, rdvDao, examenDao, factureDao, paiementDao);
+        SuiviComptableService suiviComptableService =
+                new SuiviComptableService(paiementDao, factureDao, patientDao);
+        PatientService patientService = new PatientService(patientDao, rdvDao, examenDao, factureDao);
         MoteurConflitsService moteurConflitsService = new MoteurConflitsService(
                 rdvDao, manipDao, salleDao, equipementDao, patientService);
         MedecinRadiologueService medecinService = new MedecinRadiologueService(medecinDao, rdvDao);
@@ -89,8 +91,13 @@ public class Main {
         RendezVousService rdvService = new RendezVousService(rdvDao, patientDao, medecinDao, manipDao,
                 salleDao, examenDao, compteRenduDao, factureDao, equipementDao, moteurConflitsService);
         CompteRenduMedicalService compteRenduService = new CompteRenduMedicalService(compteRenduDao, rdvDao);
-        FactureMedicaleService factureService = new FactureMedicaleService(factureDao, rdvDao, paiementDao);
-        PaiementService paiementService = new PaiementService(paiementDao, factureDao);
+        FactureMedicaleService factureService =
+                new FactureMedicaleService(factureDao, rdvDao, suiviComptableService);
+        PaiementService paiementService =
+                new PaiementService(paiementDao, factureDao, suiviComptableService);
+
+        // aligne statuts et soldes deja presents dans les fichiers JSON
+        suiviComptableService.resynchroniserTout();
 
         // one view for every menu
         MenuView menuView = new ConsoleMenuView();

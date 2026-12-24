@@ -3,7 +3,6 @@ package radiocare.service;
 
 import radiocare.dao.ExamenMedicalDAO;
 import radiocare.dao.FactureMedicaleDAO;
-import radiocare.dao.PaiementDAO;
 import radiocare.dao.PatientDAO;
 import radiocare.dao.RendezVousDAO;
 import radiocare.exception.ValidationException;
@@ -11,7 +10,6 @@ import radiocare.model.ExamenMedical;
 import radiocare.model.FactureMedicale;
 import radiocare.model.FichePatient;
 import radiocare.model.LigneHistorique;
-import radiocare.model.Paiement;
 import radiocare.model.Patient;
 import radiocare.model.RendezVous;
 import radiocare.model.enums.StatutRendezVous;
@@ -25,17 +23,14 @@ public class PatientService {
     private final RendezVousDAO rdvDao;
     private final ExamenMedicalDAO examenDao;
     private final FactureMedicaleDAO factureDao;
-    private final PaiementDAO paiementDao;
 
     public PatientService(PatientDAO dao, RendezVousDAO rdvDao, ExamenMedicalDAO examenDao,
-                          FactureMedicaleDAO factureDao, PaiementDAO paiementDao) {
+                          FactureMedicaleDAO factureDao) {
         this.dao = dao;
         this.rdvDao = rdvDao;
         this.examenDao = examenDao;
         this.factureDao = factureDao;
-        this.paiementDao = paiementDao;
     }
-
 
     private void valider(Patient p) {
         if (p == null) {
@@ -135,28 +130,20 @@ public class PatientService {
         double montantTotalActes = 0;
         double montantAssurance = 0;
         double partPatient = 0;
-        double montantPayee = 0;
-        List<String> factureNums = new ArrayList<>();
 
         for (FactureMedicale f : factureDao.findAll()) {
             if (cin.equals(f.getIdPatient())) {
                 montantTotalActes += f.getMontantTtc();
                 montantAssurance += f.getPartAssurance();
                 partPatient += f.getPartPatient();
-                if (f.getNumFacture() != null) {
-                    factureNums.add(f.getNumFacture());
-                }
             }
         }
 
-        for (Paiement p : paiementDao.findAll()) {
-            if (p.getNumFacture() != null && factureNums.contains(p.getNumFacture())) {
-                montantPayee += p.getMontantRecu();
-            }
-        }
+        double restePayee = SuiviComptableService.arrondir(patient.getSoldeCompte());
+        double montantPayee = SuiviComptableService.arrondir(Math.max(0.0, partPatient - restePayee));
 
-        double restePayee = Math.max(0, partPatient - montantPayee);
-
-        return new FichePatient(patient, historique, montantTotalActes, montantAssurance, montantPayee, restePayee);
+        return new FichePatient(patient, historique,
+                SuiviComptableService.arrondir(montantTotalActes),
+                SuiviComptableService.arrondir(montantAssurance), montantPayee, restePayee);
     }
 }
